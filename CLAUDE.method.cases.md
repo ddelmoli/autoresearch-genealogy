@@ -91,6 +91,47 @@ The generic style rules (no hyphens-as-punctuation, no emojis, source-first, log
   - **Gated by `archive_sections.py --lint-headings`** (advisory, baseline 0, in the SessionStart banner as `oq-headings`). A non-zero is a FUTURE silent backlog, not a present error.
   - ⛔ **Do NOT "fix" this by widening the detector to accept a terminal status in any em-dash segment.** That was measured and rejected: it archives **live** questions whose headings cite ANOTHER question's status (`split out of the RESOLVED Q195` — Q134 and Q254 both). The last-em-dash rule is correct; the authoring end is what needed the guard.
 
+### Route knowledge filed where nobody will be standing (28 NOV 2026, session #262, post-close)
+
+An operator question about two direct ancestors in two different shards turned up a reusable
+route fact, and the rows recording it were filed three different wrong ways in one sitting. None
+of the three was caught by a gate; all three were caught by grepping the row's own text to see
+where the digest had actually put it. **That grep is the discipline this case establishes.**
+
+**First: the master section reaches exactly one file.** Both rows went under `## Family_Tree`,
+which looked obviously right because both people are direct ancestors and both entries descend
+from that master file. But `route_digest.py` scopes per root STEM, and the method file's own
+parenthesis is the reason: the bare `Family_Tree` stem is excluded from root candidacy. So each
+shard is its own root, each digest says *"across all 1 file(s)"*, and a row under `## Family_Tree`
+rendered into `Family_Tree.md` alone. **Both rows were invisible to the two files holding the two
+people they were about.** Fixed by adding a section per worked root.
+
+**Second: appending is the one placement that can hide a row.** A third row went at the END of a
+112-row section and rendered nowhere. The arithmetic is `per_shard = max(2, cap // n_shards + 1)`,
+and because register rows carry an empty shard slot they all share ONE bucket, so `n_shards` is 1
+and the limit is `--cap` + 1 = **19 per kind** at the default: the row was closure **#75 of 75**.
+Moving it to the top of its section put it into **18 shard files**. ⚠ Measured at the same time:
+only **3 of 17 sections** are over the limit at all, so the cap is not the usual problem and
+raising it was not the fix. ⚠ The row it displaced was uncurated `--seed` residue, a person-scoped
+frontier declaration that is not a route fact: **a displacement is a cue to curate the section,
+not to widen the window.**
+
+⛔ **And two claims written into the rule before measuring were wrong, which is the real lesson.**
+"`⊘` is never truncated and `⏭` is" is false: `render()` caps both kinds at the same `per_shard`.
+The row that appeared after being re-marked `⊘` appeared for a different reason entirely, since
+its section holds 11 closures and 7 open routes and **is not capped in either direction** — the
+marker change was correct on accuracy grounds (a field that exists only on the image is a coverage
+boundary) and irrelevant to visibility. The inference "I changed X and then Y rendered, so X
+caused Y" was made without ever reading the file before the change. Same shape as the standing
+instrument rule: **a before-and-after with no "before" measurement is not a measurement.**
+
+**Third, the inverse direction: `CLOSURE_PAT` phrases are reserved in entry prose.** The first
+version of the person bullet said a record was "cited index-only", and `index-only` is in the
+closure vocabulary, so the digest scraped that PERSON fact into the lineage digest as a regional
+route, displacing a real one. The extractor was behaving exactly as designed. Reworded to "never
+opened at the image". **Route vocabulary in an entry bullet is load-bearing in both directions:
+it can fail to file a route fact, and it can file a person fact as a route.**
+
 ### The worked example is where vault data crosses into the public repo (24 AUG 2026, session #181)
 
 Two new framework files were written the same sitting and **both carried real vault surnames into
