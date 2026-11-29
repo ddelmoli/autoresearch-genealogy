@@ -152,9 +152,42 @@ def carve_sections(text: str, pattern: str):
 
 
 ENTRY_HDR = re.compile(r"^\*\*")           # a person-entry header starts with ** (body bullets start with "- ")
+BULLET_HDR = re.compile(r"^\s*-\s+\*\*")   # ... except the BULLET-FORM headers; see _is_entry_header
+META_LINE = re.compile(r"^\s*-\s*meta:\s*\{")
 HEADING = re.compile(r"^#{2,3}\s")
 GEN_H = re.compile(r"^###\s+Generation\b", re.IGNORECASE)
 COLLAT_H = re.compile(r"^##\s+Collateral", re.IGNORECASE)
+
+
+def _is_entry_header(lines, i):
+    """True when lines[i] OPENS a person entry.
+
+    A header is normally a bold name at line start. But a measurable minority of
+    entries are written as a BULLET instead -- `- **Name** (vitals)` with the
+    `- meta:` line immediately under it -- and `person_store` reads those as
+    entries, because the meta line is what anchors identity, not the bold name.
+
+    Entry mode used to miss exactly those, and the failure was SILENT AND
+    EXPENSIVE: an unrecognised header is swallowed into the block of the entry
+    that PRECEDES it, so the entry is routed by its neighbour's surname or
+    generation instead of its own, and the id-conservation check cannot see it
+    (the ids conserve either way). Measured 29 NOV 2026 on a 33-entry Gen-35
+    shard: 3 bullet-form entries, so the printed MOVE/KEEP name lists totalled
+    30 against an id count of 33, and two insular kings would have stayed in the
+    continental shard while a continental count moved out. **The printed name
+    lists totalling fewer than the id count is the tell.**
+
+    The guard is the one `person_store` itself uses -- the NEXT line must be the
+    meta line -- and it is what keeps a sanctioned body bullet (`- **Sources**`,
+    `- **Prior work**`, `- **MINTED ...**`) from being read as a header. Do not
+    relax it to "a bullet starting with bold": that is the naive rule the method
+    file forbids, and it truncates every entry at its own Sources bullet.
+    """
+    if ENTRY_HDR.match(lines[i]):
+        return True
+    return (bool(BULLET_HDR.match(lines[i]))
+            and i + 1 < len(lines)
+            and bool(META_LINE.match(lines[i + 1])))
 
 
 def _blockify(lines):
@@ -162,7 +195,7 @@ def _blockify(lines):
     blocks = []
     # head = frontmatter + intro, up to the first heading or entry header
     i = 0
-    while i < len(lines) and not (HEADING.match(lines[i]) or ENTRY_HDR.match(lines[i])):
+    while i < len(lines) and not (HEADING.match(lines[i]) or _is_entry_header(lines, i)):
         i += 1
     if i:
         blocks.append(("head", "".join(lines[:i]), False))
@@ -171,9 +204,9 @@ def _blockify(lines):
         if HEADING.match(ln):
             blocks.append(("heading", ln, False))
             i += 1
-        elif ENTRY_HDR.match(ln):
+        elif _is_entry_header(lines, i):
             j = i + 1
-            while j < len(lines) and not (HEADING.match(lines[j]) or ENTRY_HDR.match(lines[j])):
+            while j < len(lines) and not (HEADING.match(lines[j]) or _is_entry_header(lines, j)):
                 j += 1
             txt = "".join(lines[i:j])
             blocks.append(("entry", txt, bool(META_RE.search(txt))))
@@ -202,7 +235,13 @@ def meta_gen_matcher(gen_min, gen_max):
 
 
 def _hdr_name(entry_txt):
-    m = re.match(r"^\*\*(.+?)\*\*", entry_txt)
+    """The display name out of an entry's header line, bullet-form headers included.
+
+    Without the optional `- ` the bullet form fell through to the 40-character
+    prefix, so a surname match ran against `- **Name [epithet]** (b. ...` and a
+    name past column 40 could not be matched at all.
+    """
+    m = re.match(r"^\s*(?:-\s+)?\*\*(.+?)\*\*", entry_txt)
     return (m.group(1) if m else entry_txt[:40]).strip()
 
 
