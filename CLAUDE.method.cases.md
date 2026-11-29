@@ -132,6 +132,51 @@ route, displacing a real one. The extractor was behaving exactly as designed. Re
 opened at the image". **Route vocabulary in an entry bullet is load-bearing in both directions:
 it can fail to file a route fact, and it can file a person fact as a route.**
 
+### A manifest cited index-only has not been read (28 NOV 2026, session #262)
+
+Two men of one vault, worked a few hours apart, each turned out to have spent years in
+America before the arrival their entries called their first. **Both facts came off the
+same column of the same form, and neither was reachable by any search.**
+
+**The structure.** A post-1906 US passenger manifest is a two-page spread held as TWO
+images. The LEFT page carries columns 1-13 — name, age, occupation, last permanent
+residence, nearest relative in the country left behind, final destination — and is what
+every index on every host is built from. The RIGHT page carries **columns 14-33**, and
+the FamilySearch viewer states its status in terms: *"No Names. This image has not been
+indexed."* ⛔ So **column 18, "whether ever before in the United States; and if so, when
+and where", cannot be reached by a search on any host, for any passenger.** It exists at
+the image, at the image number one higher than the indexed one, together with column 19
+(whom the passenger is going to join, with their AMERICAN street address) and the money
+columns.
+
+**What it cost.** One man's 1905 sheet answers *"1893-1902, at Brookville"* — nine years.
+The other's 1921 sheet answers `yes / 906-13 / Mass.` — seven years, declared by a man
+whose entry had him first arriving at thirty when he had in fact first come at about
+fifteen. **Both records had been cited in the vault for months**, one of them for five,
+as index locators nobody had opened. The reading is not delicate: the sheets write other
+passengers' periods the same way (`906-15`, `914-19`), so the only skill required was
+opening the facing page.
+
+⭐ **The rule this produces is operational, not descriptive: a manifest cited index-only
+has not been READ**, however many locators the entry carries and however confident the
+index extract looks. It is the transcription rule with a new face — the index is a
+finding aid built from half the document.
+
+⛔⛔ **The companion error, made on BOTH men, in the same two columns.** Each entry said
+the man "travelled with" relatives who were not aboard. **Column 12 is the nearest
+relative in the country LEFT BEHIND**, so that person is at HOME: one entry's "travelling
+companion" was a wife who did not emigrate for another fourteen months, and the other's
+was a wife who never emigrated at all. **Column 19 is whom the passenger is GOING TO
+JOIN**, so that person is ALREADY in America: both entries' other "companion" was a
+brother-in-law at a named American address. ⚠ The mechanism is worth stating because it
+will keep happening: **FamilySearch mints index personas from the relative columns as
+well as from passenger lines**, so the record page shows a cluster of names that reads
+like a travelling party and is not one. The viewer's own Names panel on an unrelated row
+of the same sheet lists a wife named only in column 12, which is how the pattern was
+confirmed rather than guessed. **Check which COLUMN a name sits in before writing that
+anyone travelled together** — and note that column 19 hands you a street address, which
+is a research route the index never surfaces either.
+
 ### The worked example is where vault data crosses into the public repo (24 AUG 2026, session #181)
 
 Two new framework files were written the same sitting and **both carried real vault surnames into
@@ -524,6 +569,10 @@ When adding or modifying person entries in any Family_Tree file:
      - **THE FIX IS EITHER, AND WHICH ONE DEPENDS ON WHAT THE PROSE IS DOING:** give the token its host prefix (**migrate**) when it is a real citation, or `~`-prefix it (**negate**) when the prose is refuting, excluding, or merely discussing it. ⛔ **Never delete it** — a deleted locator is indistinguishable from one nobody looked at.
      - ⛔⛔ **BUT THE TWO ARE NOT INTERCHANGEABLE, AND CHOOSING "NEGATE" FOR A TOKEN YOU CITE ELSEWHERE DESTROYS THE CITATION (measured 14 AUG 2026, session #166).** **`~` suppresses a token EVERYWHERE it appears in the entry, not on the line carrying it** — the same rule already recorded as *"one record, two spellings: a token negated once is negated everywhere"*. So when an entry both CITES a record in its `Sources` bullet and MENTIONS the same ARK in prose, the prose mention **must be MIGRATED**, never negated: negating it deletes the real citation. Worked case: a Gen-7 [ANCESTOR]'s 1890 [LOCATION] death act — her ONLY own-life record — cited once in her `Sources` bullet and quoted once in a `PRIMARY SOURCE` line below it. Negating the quotation read **1 → 0**; migrating it read **1**, correctly. ⚠ **This is the ordinary case, not an edge case** — quoting your own best citation in the prose around it is exactly what a well-written entry does.
      - ⭐ **So the decision rule is: is this token cited, un-negated, anywhere else in the same entry? If yes → MIGRATE. If no → apply the migrate/negate test above.** ⚠ **And diff the census BY ROW after either**, because negation is non-monotonic and the direction of travel cannot be predicted.
+     - ⭐⭐ **AND THERE IS A THIRD MOVE, BECAUSE MIGRATING A MULTI-LOCATOR RECORD QUOTED IN PART MINTS A PHANTOM (28 NOV 2026, session #262).** **A record is keyed by the SET of locators on its line.** Repeating that whole set in prose dedupes to one record; repeating a **proper subset** produces a line whose set differs, so it is counted as a SECOND record. Measured: an arrival cited as ONE record on three locators (an index ark and the two image pages of a manifest spread), with two of the three quoted in a narrative bullet above it — **WELL_SOURCED/17 → /18**, for a record the entry already had. ⛔ **Migrating is the move that causes it**, which is the nasty part: the bare-ARK gate reads 0 while the census silently inflates.
+       - ⭐ **This REFINES the 14 AUG ruling above rather than contradicting it, and the boundary is exact.** That case was a SINGLE-locator record whose prose mention quoted the whole of it: an exact set, so it deduped and migrating read 1, correctly. Re-measured 28 NOV against the owning module's own parser, in every position (prose before the bullet, after it, nested under it) — still 1. The subset case is the one that inflates, and it is now the COMMON shape, because the Spec 03 grammar deliberately puts index, image and second-host locators on ONE record.
+       - ⚠ **Markdown backticks are NOT the cause**, which was the first and wrong guess: the Q274 trailing-markup strip handles them, and backticked and plain prose were measured identical. The first diagnosis offered here was "the counter groups by line", which is nearly right and not right enough to write down — the unit is the SET, which is why exact repetition is free.
+       - ⭐ **The third move: name the record in words and let the `Sources` bullet hold the locators.** Nothing is lost, which is all the never-delete rule asks — *"a deleted locator is indistinguishable from one nobody looked at"* does not apply when the identical token sits un-negated, described and dated two bullets below. ⚠ Migrate remains correct when the prose is the token's ONLY appearance, or when it repeats a record's whole set. Boundary pinned both ways, with positive controls, in `scripts/test_partial_locator_repetition.py`.
      - ⭐⭐ **THE SCOPE IS THE ENTRY, AND THAT WAS MEASURED IN BOTH DIRECTIONS ON THE SAME DAY — which is what makes cross-referencing a relative's record safe.** *Within* an entry, negating one occurrence suppressed the other (the case above, 1 → 0). *Across* entries it does not reach: a spouse's burial ARK written on a husband's entry was negated there as limb (h), his count fell 2 → 1, **and his wife's own citation of the same ARK was unaffected**. So the correct way to mention a relative's record on someone else's entry is to write it **`~`-negated with its reason** — it stays readable, credits nobody twice, and leaves the relative's own citation intact. ⚠ Writing it un-negated silently credits the wrong person, which is the mistake this paragraph exists to stop, and it is easy to make while WRITING the very bullet that documents the correction.
      - ⛔⛔ **DO NOT BULK-NEGATE, AND THE NUMBER IS WHY.** Measured 10 AUG 2026: **~91% of the population is ordinary evidence somebody never migrated** — a census cited in a sentence, a christening index behind a parentage claim. They are counted and they SHOULD be. A blanket `~` pass would have destroyed **519 real citations**, which is the mirror image of the defect.
      - **Gated by `scripts/bare_ark_audit.py`.** `--changed-only` is **BLOCKING in the vault pre-commit hook** on lines a commit ADDS or MODIFIES; the whole-vault backlog is **advisory** in the SessionStart banner as `bare-arks` and is burnt down incrementally. Same asymmetry, and same reason, as `header_audit --changed-only`: a gate nobody can pass is a gate everybody disables. ⚠ The backlog baseline is **NOT 0** and should only ever go DOWN.
