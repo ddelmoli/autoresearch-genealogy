@@ -202,6 +202,40 @@ surname, and it is publishable. The named version belongs in the vault's session
 cross-reference points framework -> vault only.
 
 
+### A biography facet earned by a word about somebody else (03 DEC 2026, session #265, biography slice)
+
+The slice drew a thirteenth-century woman whose entry was the thinnest of the five. The work done on
+her was real and came entirely out of her own footnotes: the authority already cited on the entry
+**named her second husband**, where her own prose had left him as a bare surname; a floruit was added
+from the one dated event in her life; and the fine she paid was read for what it showed rather than
+merely reported.
+
+`bio_slice.py --record ... --outcome written` then came back **"facets gained: occupation"**.
+
+She had no occupation, and none had been claimed for her. The trigger was a phrase in the sentence
+hedging the marriage order — *"the style a clerk used"* — describing **the scribe who wrote the roll**.
+`bio_completeness.OCCUPATION_RE` matches `clerk` anywhere in the entry text, and the entry is the unit.
+
+⚠ **This is wider than the variant the previous sitting recorded.** That one was a sentence DENYING
+the facets (*"his occupation, probate and residence are unread"*), which at least concerned the
+subject. This one concerns **a third party who appears only as the mechanism of the record** — and
+scribes, witnesses, informants, midwives, declarants and neighbouring householders are exactly the
+people a well-cited entry mentions. The richer the apparatus, the more occupation nouns it carries,
+so **the defect gets likelier as the entry gets better.**
+
+⭐ **The fix, and why it is cheap.** The script PRINTS the facets it credited. Reading that line back
+and pointing at each gained facet in the person's own life takes seconds, and a facet that cannot be
+pointed at is false. Here the sentence was reworded, the genuine additions were split into their own
+bullets so the growth was real rather than packed inside existing long lines, and the row was
+re-recorded with `--supersede`: **written on +4 narrative lines, 0 facets gained**, which is the
+honest reading and the stronger one. A line count cannot be earned by somebody else's trade.
+
+⛔ Do NOT widen the regex to exclude these words. `clerk`, `servant` and `smith` are real occupations
+for real subjects, and the vault holds people who were all three; narrowing the detector to dodge one
+false positive would lose true ones. The metric is a FLOOR and is documented as credulous — the
+remedy is the read-back, not the pattern.
+
+
 ## The entry is a biography (entry shape; operator goals, 15 AUG 2026)
 
 **The target for a person entry is a Wikipedia-style biographical article**, and the
@@ -637,6 +671,41 @@ When adding or modifying person entries in any Family_Tree file:
    - **⚠ A KEY WRITTEN TWICE IS VALID YAML AND LAST-WINS, SO IT SILENTLY DISCARDS A VALUE** (deferred 25, gated 02 AUG 2026). `- meta: {id: P-0XAMP1, fs: VVVV-VVV, …, fs: TBD}` parses fine and every reader sees `TBD`, while the entry advertises the banked PID. It surfaced ONCE, and not from a gate: a ROTATE draw listed as an EXISTENCE_PROBE a person whose FS profile the VERIFY iteration had just read and cited. **Two lanes contradicting each other was the detection mechanism.** Now `DUP_META_KEY` is a **HARD** violation in `gen_person_index --integrity` (baseline 0), and the WRITE side is `person_store.set_meta_key(line, key, value)` — **bank an external id through that, never by splicing text**, because it replaces in place (and collapses a pre-existing duplicate) instead of prepending. The gate and the record reader share one splitter (`_split_flow_items`) so they cannot disagree about where a key ends.
    - **Files stay sorted by `generation`** within each `### Generation N` section (Gen 1 first; no-generation last). Collateral/theme-organized files keep their family grouping — the gen-sorted VIEW is the generated roster, not the file order. Do not append deferred "Coverage Audit Additions" / "Recipe-N" tables — fold new people into the right section immediately, each with a meta block.
    - **Pre-commit expectation.** Which gates block, which are advisory, and how to read a non-zero: the **`audit-gates` skill**. Two notes that are policy rather than mechanics: `DUP_FS_PID` is ADVISORY (an FS PID is an external attribute, not the identity key; record the expected baseline in `.autoresearch.json` `known_dup_fs_pids`), and a known field-drift or gen-numbering backlog is a separate task, **not** a commit blocker.
+
+### Naming a queued write-back in prose mints another one (03 DEC 2026, session #265, IMPROVE lane)
+
+The queue has no file and no meta key. `grep -ric "FS write-back QUEUED"` across the lineage files
+IS the ledger, which is what keeps it from going stale — and it means **the marker is the item's only
+identity**.
+
+An IMPROVE row's parent edges were walked, and FamilySearch turned out to carry the subject's parents
+as a **duplicate pair** under a variant spelling rather than disagreeing with the vault. A write-back
+was drafted to merge them. Reading the entry properly then showed the previous sitting had **already
+queued that exact merge** a day earlier, so the new bullet was removed as a duplicate — correctly.
+
+The replacement was a one-line cross-reference, and it **spelled the token out** so a reader could
+find the existing item. That sentence added a row to the ledger. The queue read **27 against a real
+26**, and the phantom then failed `writeback_audit` on two counts, `WB_NO_EVIDENCE` and
+`WB_NO_LIFE_STATUS`, for the unanswerable reason that **it was never an item** and so had no evidence
+clause and no `life_status` to carry. The gate pointed at the line number of a paragraph of prose.
+
+⚠ **The failure mode is worse than the count.** A phantom with no evidence looks, to the operator
+draining the queue, exactly like a real item somebody wrote carelessly — and the drain prompt's job
+is to act on queued items against a shared public tree. An invented row is an invitation to make an
+outward write nobody ever proposed.
+
+⭐ **Point at an item by its PID and what it asks for.** *"the queued merge for `XXXX-XXX` below"*
+finds the item, reads naturally, and mints nothing. This is the same rule the vault already carries
+for the closure marker (spelling it out to DENY it still closes the row) and for bare ARKs (writing
+one credits it): **three different ledgers, all emergent from a grep, all with the same hazard.**
+Where a store owns the data there is an id to point at; where the text IS the data, naming it is
+writing it.
+
+⛔ And do not "fix" this by teaching the readers to ignore quoted or indented occurrences. They
+deliberately match case-insensitively and tolerate a leading check mark, because the whole point is
+that a human-written bullet in any reasonable shape counts. Narrowing them to dodge prose would start
+dropping real items, which is the expensive direction.
+
 
 ## Content-boundary policy (per-lineage file routing)
 
