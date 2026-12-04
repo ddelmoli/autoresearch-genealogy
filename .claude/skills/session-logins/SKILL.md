@@ -63,3 +63,17 @@ python3 scripts/session_logins.py --request <id>…  # request_credentials paylo
   extension did not answer, so wait 5 s and retry once; `not_connected` = the
   operator finishes connecting in the banner; `disabled_by_policy` = stop, the
   operator signs in by hand.
+- ⚠ **`rate_limited` is the PASSWORD MANAGER's fill budget, not the site.** It
+  refuses after about **five fills in a row** within a few minutes, and a 10 s wait
+  does not clear it. So whichever sites come LAST in the signed-out list fail,
+  every sitting, and read like a site-specific fault. Measured 04 DEC 2026: the
+  last site in the list was refused as the sixth fill in a row (after a retry 10 s
+  later as well), then filled first time when it was the only site, on a fresh
+  grant several minutes later. Earlier sittings showed the same pattern with six
+  or seven fills.
+  **So:** fill the sites this sitting actually needs FIRST. On `rate_limited`,
+  report the site as *deferred, not failed*, go on with the sitting, and retry it
+  alone after 5+ minutes (`request_credentials` for that one site, then
+  `autofill_credential`). Never record a deferred site as signed out "because the
+  site is broken". ⚠ Also re-probe after a `rate_limited`: once the tab showed the
+  account page anyway.
