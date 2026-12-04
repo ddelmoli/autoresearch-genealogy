@@ -71,6 +71,26 @@ TAGS = [
         r"|OpenAthens", re.I)),
 ]
 
+# An explicit gate ruling overrides the keyword guess for `op-gated`, in both
+# directions. Keywords mis-fire on prose that merely MENTIONS a closed route
+# ("the parish registers are not digitised, so we used the civil acts"), and a
+# mis-tagged question is never drawn by question_drain, which skips op-gated rows.
+# Written as its own line, `**Gate:** free` or `**Gate:** operator`, followed by
+# the reason; the LAST such line in a block wins, so a later ruling supersedes.
+GATE = re.compile(r"^\*\*Gate:\*\*\s*(free|operator)\b", re.I | re.M)
+
+
+def apply_gate(tags, body):
+    """Return `tags` with `op-gated` set by the block's last `**Gate:**` line, if any."""
+    rulings = GATE.findall(body)
+    if not rulings:
+        return tags
+    tags = [t for t in tags if t != "op-gated"]
+    if rulings[-1].lower() == "operator":
+        tags.append("op-gated")
+    return tags
+
+
 # The actionable line: the first item under a "what would settle it" heading.
 SETTLE_HDR = QB.RESOLVER_RE   # ONE home for the grammar; see question_block
 
@@ -109,7 +129,7 @@ def parse(vault):
                 continue                      # resolved/preserved: the archiver owns it
             body = "\n".join(lines[a:b])
             title = RAISED.sub("", h["rest"])
-            tags = [name for name, rx in TAGS if rx.search(body)]
+            tags = apply_gate([name for name, rx in TAGS if rx.search(body)], body)
             kb = len(body) / 1024
             if kb >= 15:
                 tags.append("BIG")
