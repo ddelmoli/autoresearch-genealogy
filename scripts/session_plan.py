@@ -90,7 +90,8 @@ USAGE
 
 Zero dependencies. Absent state file = fresh bandit (bootstrap floor governs).
 Optional .maintenance.json `session_plan` block: {"per_lane": N, "min_sample": N,
-"stale_after": N}; absent = defaults. Advisory: never blocks anything.
+"stale_after": N, "lane_pool": {"EXPAND": "frontier"}}; absent = defaults (see
+LANE_POOL_KINDS for what lane_pool means). Advisory: never blocks anything.
 """
 from __future__ import annotations
 
@@ -1522,7 +1523,7 @@ def resolve_lane_target(vault, cfg, override=None, lane=None):
         pct, src = float(override), "session-override"
     if pct <= 0:
         raise SystemExit("session_plan: lane target percent must be > 0")
-    pool = lane_pool_size(vault, lane)
+    pool = lane_pool_size(vault, lane, cfg)
     return (max(1, round(pool * pct / 100.0)) if pool else 0), pct, src
 
 
@@ -1530,13 +1531,52 @@ def resolve_lane_target(vault, cfg, override=None, lane=None):
 # floored against the pool that slice draws from. See lane_pool_size.
 SLICE_SIZED_LANES = ("ROTATE",)
 
+# ** A LANE MAY BE FLOORED AGAINST ITS OWN FRONTIER (operator, 07 DEC 2026). **
+# `.maintenance.json` `session_plan.lane_pool` maps a lane to the pool its floor is a
+# percentage OF: "records" (every person record, the default) or "frontier" (the
+# lane's own candidate rows, deduped by person, exactly what the plan counts as the
+# lane's size). Only EXPAND has a frontier builder here, so it is the only lane that
+# accepts "frontier"; anything else is refused rather than silently read as
+# "records", because a floor sized off the wrong pool is off by a factor of three.
+#
+# WHY. A share of EVERY record rises as the vault grows, and EXPAND's own work is
+# what grows it: each parent it mints is a new record. Measured on one vault, a
+# fixed 0.3% climbed from 5 to 7 people while the lane's median worked yield stayed
+# at 2, until 1 worked iteration in 57 could meet it and the lane lost every exploit
+# draw. The frontier is what EXPAND can actually draw, so a share of it scales with
+# the work available instead of with the vault's size.
+#
+# ⚠ Switching a lane's pool changes what its win means: change the percent in the
+# same edit so the floor lands where intended, and start a new epoch
+# (`--set-epoch`).
+LANE_POOL_KINDS = ("records", "frontier")
+FRONTIER_POOL_LANES = ("EXPAND",)
 
-def lane_pool_size(vault, lane=None):
+
+def lane_pool_kind(cfg, lane):
+    """"records" or "frontier" for `lane`, from `session_plan.lane_pool`."""
+    raw = ((cfg or {}).get("lane_pool") or {})
+    if not isinstance(raw, dict):
+        raise SystemExit("session_plan: lane_pool must be a mapping of lane -> "
+                         "\"records\" | \"frontier\"")
+    kind = raw.get(lane, "records") if lane else "records"
+    if kind not in LANE_POOL_KINDS:
+        raise SystemExit(f"session_plan: lane_pool.{lane} = {kind!r}; expected one of "
+                         f"{', '.join(LANE_POOL_KINDS)}")
+    if kind == "frontier" and lane not in FRONTIER_POOL_LANES:
+        raise SystemExit(f"session_plan: lane_pool.{lane} = 'frontier', but only "
+                         f"{', '.join(FRONTIER_POOL_LANES)} has a frontier to size from")
+    return kind
+
+
+def lane_pool_size(vault, lane=None, cfg=None):
     """How many people a lane's floor is a percentage OF.
 
     ** THE POOL IS PER-LANE BECAUSE ROTATE'S UNIT IS SOMEONE ELSE'S SLICE
-    (20 SEP 2026). ** EXPAND and IMPROVE are floored against every person record,
-    which is right: either lane may draw anyone. ROTATE cannot. Its unit is one
+    (20 SEP 2026). ** EXPAND and IMPROVE are floored against every person record
+    by default: either lane may draw anyone. Since 07 DEC 2026 a vault may floor
+    EXPAND against its own frontier instead (`session_plan.lane_pool`, see
+    LANE_POOL_KINDS), because a share of every record grows with the vault. ROTATE cannot. Its unit is one
     entry POLLED and RECORDED by `profile_review.py`, and that loop refuses to
     draw living/unknown people at all, so a floor sized off the full record count
     is a floor the slice can never meet by working — only by running dry.
@@ -1559,6 +1599,10 @@ def lane_pool_size(vault, lane=None):
     Falls back to the record count if the profile-review builder cannot run, so a
     broken import costs a slightly-too-high floor rather than no plan at all.
     """
+    if lane_pool_kind(cfg, lane) == "frontier":
+        # No fallback on purpose: a broken frontier builder must not quietly hand
+        # back the record count, which would triple the floor without a word.
+        return len(dedupe_by_person(lane_expand(vault)))
     if lane in SLICE_SIZED_LANES:
         try:
             import profile_review as _pr
@@ -2361,9 +2405,13 @@ def main(argv=None):
     # picked lane's number so every downstream consumer keeps its old meaning.
     lane_targets = {_ln: resolve_lane_target(vault, cfg, a.lane_pct, _ln)[0] for _ln in LANES}
     lane_target, lt_pct, lt_src = resolve_lane_target(vault, cfg, a.lane_pct, pick)
+    # The pool the PICKED lane's floor is a share of, so the printed "% of N" is the
+    # number the floor was computed from (the slice pool for ROTATE, the frontier for
+    # a lane sized on it), not always the record count.
     try:
-        import gen_person_index as _g
-        pool_n = sum(1 for _ in _g.parse_narrative())
+        pool_n = lane_pool_size(vault, pick, cfg) if pick else 0
+    except SystemExit:
+        raise
     except Exception:
         pool_n = 0
 
@@ -2485,7 +2533,9 @@ def main(argv=None):
         # "at least" is the operator's word (01 AUG 2026): the target is a FLOOR,
         # and cost-per-person is not an input to it. PER-LANE since 17 SEP 2026.
         print(f"  LANE TARGET: AT LEAST {shown} {'person' if shown == 1 else 'people'} "
-              f"this ITERATION — {lt_pct:g}% of {pool_n:,} ({lt_src})")
+              f"this ITERATION — {lt_pct:g}% of {pool_n:,}"
+              f"{' frontier rows' if lane_pool_kind(cfg, pick) == 'frontier' else ''}"
+              f" ({lt_src})")
         if lt_src.startswith("config:") and len(set(lane_targets.values())) > 1:
             print("    PER-LANE FLOOR: " + ", ".join(
                 f"{_ln} {lane_targets[_ln]}" for _ln in LANES if lane_targets.get(_ln))

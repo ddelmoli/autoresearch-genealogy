@@ -82,6 +82,11 @@ every lane, which is the default). Cost per person and value of the person are n
 inputs; what differs per lane is the RATE at which the lane can deliver people at
 all. If the floor is missed, report what blocked it rather than arguing the floor.
 
+The percentage is OF a pool: every person record by default, the profile-review pool
+for ROTATE, and, when a vault sets `session_plan.lane_pool: {"EXPAND": "frontier"}`,
+EXPAND's own frontier rows (07 DEC 2026), so EXPAND's floor tracks the work it can
+draw instead of rising with every record the lane itself adds.
+
 ⚠ **A floor is the definition of a win, so hit rates compare WITHIN a lane, never
 across lanes**, and wins earned under an older floor are not comparable to newer
 ones — change a floor and register a `lane_epochs` entry in the same edit.
