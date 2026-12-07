@@ -77,3 +77,16 @@ python3 scripts/session_logins.py --request <id>…  # request_credentials paylo
   `autofill_credential`). Never record a deferred site as signed out "because the
   site is broken". ⚠ Also re-probe after a `rate_limited`: once the tab showed the
   account page anyway.
+- ⚠ **A refused password is often the WRONG ITEM, not a wrong password.** An item
+  saved for a parent domain also matches every subdomain, so a site on
+  `catalog.example.gov` can be offered the unrelated account saved for
+  `www.example.gov`, and the fill succeeds while the site answers "invalid
+  username or password". Measured 07 DEC 2026: a library catalog refused the
+  county-portal item; asked again with keywords matching the library item's own
+  title, the password manager offered the item saved for the catalog's own host and
+  it signed in first time. **So:** after `request_credentials`, call
+  `list_granted_credentials` and check that the item's `website` is the site's own
+  host (or its registered sign-in domain) before filling; if it is a parent domain,
+  re-request with the right item's title words in `keywords` (the site's config
+  entry should carry them) and fill by `credentialId`. Never submit a second guess
+  on a site that locks the account after a few failures.
