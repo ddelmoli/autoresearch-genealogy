@@ -14,9 +14,11 @@ Irish genealogical research is uniquely difficult. The 1922 Four Courts fire des
 
 ### IrishGenealogy.ie
 - **URL**: https://www.irishgenealogy.ie/
-- **Coverage**: Civil registration: births (1864+), marriages (1845+ for non-Catholic, 1864+ for all denominations), deaths (1864+). Church records from some parishes.
-- **Cost**: Free
+- **Coverage**: Civil registration, as scanned register images, for **all 32 counties to 1921** (the six northern counties included; after partition the north goes to GRONI). Series ranges as published by the Department of Culture, Communications and Sport on 08 DEC 2026: **births 1864-1925, marriages 1845-1950, deaths 1864-1975**, with **one further year of each added annually**. Marriages run from 1845 for non-Catholic and 1864 for all denominations. Church records from some parishes.
+- **Cost**: Free, no subscription or registration
 - **Searchable**: Yes (by name, date range, event type, registration district)
+- **A county name in the location box can silently match nothing — search by REGISTRATION DISTRICT.** The field's help text offers "County, Civil registration district or Church area", but for the six northern counties the county token returns zero even for years that demonstrably hold records, while the district returns them (for example the county Fermanagh returns nothing; its districts Enniskillen, Irvinestown and Lisnaskea return records). A county-keyed search therefore produces a **false negative indistinguishable from absent coverage** — which is exactly how a researcher concludes a whole jurisdiction is missing when it is not. **Calibrate any zero against a common local surname in the DISTRICT before recording it as a negative.**
+- **The bot check does not clear for automated browsers.** A scripted fetch gets HTTP 403 behind a "performing security verification" interstitial; run this site in an ordinary browser session.
 - **AI accessibility**: AI-searchable. Results are structured HTML.
 
 ### Census 1901 and 1911
