@@ -48,6 +48,7 @@ date value, so running the check does not itself surface private data.
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
 import re
 import sys
@@ -155,21 +156,45 @@ _VITAL_MARKER = re.compile(
 _MARKER_LOOKBACK = 30
 
 
+_SUFFIXES = frozenset({"jr", "sr", "ii", "iii", "iv"})
+
+
+def _short_variant(name):
+    """Forename + SURNAME. A generational suffix is not the last token:
+    "Barnaby E. Example Jr." -> "Barnaby Example", never "Barnaby Jr.", which
+    matched any Barnaby Jr. in the vault."""
+    parts = name.split()
+    core = [t for t in parts if t.rstrip(".,").lower() not in _SUFFIXES] or parts
+    return f"{core[0]} {core[-1]}"
+
+
 def _living_names(vault):
     """{display name -> id} for roster people whose life_status is living/unknown.
     Only multi-token names of reasonable length are used, so a bare given name
-    ('Hannah') cannot carpet-match unrelated prose."""
-    out = {}
-    for r in ps.NarrativeBackend.iter_people(vault):
+    ('Hannah') cannot carpet-match unrelated prose.
+
+    The FULL name always counts. The forename + surname SHORT variant counts only
+    when no deceased roster person also answers to it: a living "Orrin A.
+    Example Jr." and his late father "Orrin Abel Example" share "Orrin
+    Example", and a date beside that string cannot be attributed to either."""
+    out, dead = {}, set()
+    people = list(ps.NarrativeBackend.iter_people(vault))
+    for r in people:
+        ls = (r.life_status or "").strip().lower()
+        name = (r.name or "").strip()
+        if ls not in _PRIVATE_LS and " " in name:
+            dead.update({name, _short_variant(name)})
+    for r in people:
         ls = (r.life_status or "").strip().lower()
         if ls not in _PRIVATE_LS or not r.id:
             continue
         name = (r.name or "").strip()
         if len(name) < 6 or " " not in name:
             continue
-        parts = name.split()
-        for variant in {name, f"{parts[0]} {parts[-1]}"}:
-            out.setdefault(variant, r.id)
+        out.setdefault(name, r.id)
+        short = _short_variant(name)
+        if short not in dead:
+            out.setdefault(short, r.id)
     return out
 
 
@@ -191,13 +216,54 @@ _HEADING = re.compile(r"^#{1,6}\s")
 # Without them the rule fires on a deceased sibling line such as
 # "- Jane Q Example (b. 6 Aug 1948 ... d. 2010)" sitting inside a living
 # parent's entry, and reports it against the parent.
-#   1. A death date is never the living owner's -- they are alive. Birth only.
+#   1. A death date is never the living owner's -- they are alive. Birth only
+#      (the kind of the marker right before the date, `_marker_kind`).
 #   2. A two-token capitalised name just before the marker means the date belongs
 #      to that person, not to the entry owner. (One token is too weak a signal:
 #      "<State> birth record (...)" must still be caught.)
-_BIRTH_ONLY = re.compile(r"(?<![-\w])(?:b\.|(?:born|birth)\b)", re.I)
 _OTHER_NAME = re.compile(r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b")
 _NAME_LOOKBACK = 40
+
+# Name-route disambiguation (added 16 DEC 2026, after a batch of living cousins'
+# stub entries pushed pass 2 from 1 finding to 25, every new one a false
+# positive). A living person's name, especially the forename + surname variant,
+# is often ALSO the name of a dead relative, or a run inside a longer name, so
+# three guards apply on the name route. Each one rejects a date that CANNOT be
+# the living person's, never one that merely probably is not:
+#   1. EMBEDDED: the name sits inside a longer name ("Bertram Cyril Example",
+#      "Dora Jane Example Smith"), so the date belongs to that other person.
+#   2. DEATH: a death date is never a LIVING person's (the entry-body route has
+#      always held this; the name route now does too). `unknown` stays fail-closed.
+#   3. TOO OLD: a birth more than PRESUMPTION_YEARS ago is never a LIVING
+#      person's; the same 110-year presumption seeds `life_status` in the first place.
+# The marker kind is read from the marker that actually precedes the date, not
+# from anywhere in the lookback, so "(b. 1925; d. 16 SEP 1929" is a DEATH date.
+PRESUMPTION_YEARS = 110
+_NAME_BEFORE = re.compile(r"\b[A-Z][a-z]{1,}['\"]?\s+$")
+_NAME_AFTER = re.compile(r"^\s+[A-Z][a-z]{2,}\b")
+_YEAR = re.compile(r"\d{4}")
+
+
+def _marker_kind(lead):
+    """'birth' / 'death' for the vital marker ending `lead`, else None."""
+    m = _VITAL_MARKER.search(lead)
+    if not m:
+        return None
+    return "birth" if m.group(0).lstrip(" \t(").lower().startswith("b") else "death"
+
+
+def _embedded(line, idx, name):
+    """True when the name at `idx` is a run inside a longer capitalised name."""
+    before = line[max(0, idx - 30):idx].replace("*", "")
+    after = line[idx + len(name):idx + len(name) + 30].replace("*", "")
+    return bool(_NAME_BEFORE.search(before) or _NAME_AFTER.match(after))
+
+
+def _impossible_for_living(kind, date_text, this_year):
+    if kind == "death":
+        return True
+    years = _YEAR.findall(date_text)
+    return bool(years) and this_year - int(years[-1]) > PRESUMPTION_YEARS
 
 
 def _meta_owner(line, living_ids):
@@ -226,6 +292,9 @@ def check_mentions(vault, include_all=False):
     Returns violation strings; never echoes the offending date."""
     names = _living_names(vault)
     living_ids = set(names.values())
+    strictly_living = {r.id for r in ps.NarrativeBackend.iter_people(vault)
+                       if (r.life_status or "").strip().lower() == "living"}
+    this_year = datetime.date.today().year
     if not names:
         return []
     violations = []
@@ -243,25 +312,40 @@ def check_mentions(vault, include_all=False):
                 owner = pid if is_living else None
             elif _HEADING.match(line):
                 owner = None
+            elif lineno < len(lines):
+                # An entry's header sits ABOVE its meta line, so it belongs to
+                # the entry that meta opens, not to the one still "open" above
+                # it. Without this, a deceased cousin's header right after a
+                # living sibling's stub was reported against the sibling.
+                npid, n_living = _meta_owner(lines[lineno], living_ids)
+                if npid is not None:
+                    owner = npid if n_living else None
             for m in _EXACT_DATE.finditer(line):
                 lead = line[max(0, m.start() - _MARKER_LOOKBACK):m.start()]
-                if not _VITAL_MARKER.search(lead):
+                kind = _marker_kind(lead)
+                if kind is None:
                     continue  # not a birth/death date — out of scope
                 best, best_gap = None, _MENTION_WINDOW + 1
                 for name, npid in names.items():
-                    idx = line.rfind(name, 0, m.start())
-                    if idx < 0:
+                    if npid in strictly_living and _impossible_for_living(
+                            kind, m.group(0), this_year):
                         continue
-                    gap = m.start() - idx
-                    if gap < best_gap:
-                        best, best_gap = npid, gap
+                    end = m.start()
+                    while True:
+                        idx = line.rfind(name, 0, end)
+                        if idx < 0 or m.start() - idx >= best_gap:
+                            break
+                        if not _embedded(line, idx, name):
+                            best, best_gap = npid, m.start() - idx
+                            break
+                        end = idx
                 if best is not None:
                     violations.append(
                         f"{rel}:{lineno}: {best} is living/unknown but an exact DATE "
                         f"appears beside their name")
                     break
                 if owner is not None:
-                    if not _BIRTH_ONLY.search(lead):
+                    if kind != "birth":
                         continue  # a death date cannot be the living owner's
                     if _OTHER_NAME.search(line[max(0, m.start() - _NAME_LOOKBACK):m.start()]):
                         continue  # the date belongs to the person just named
