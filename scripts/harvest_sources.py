@@ -491,6 +491,18 @@ def obituary_postdates_death(title: str, event_year, died_year, grace: int = 1) 
 
 _COLLECTION_RANGE_RE = re.compile(r"\b\d{4}\s*[-–—]\s*\d{4}\b")
 _LINE_YEAR_RE = re.compile(r"\b(1[6-9]\d{2}|20\d{2})\b")
+# A date saying when WE read, checked or ruled on a record. The verb must govern the
+# date directly (or through a short "at the image" phrase) and the date must be a full
+# day-month-year, so a publication date elsewhere on the line is never removed.
+_NOTE_DATE_RE = re.compile(
+    r"\b(?:read|re-read|checked|re-checked|opened|viewed|seen|verified|confirmed|"
+    r"amended|ruling|ruled|harvest|harvested|updated|attached|added|clipped)"
+    r"(?:\s+(?:at|in|from|on)\s+the\s+(?:record\s+)?"
+    r"(?:images?|endpoint|index|page|source|screen))?"
+    r"(?:\s+on)?(?:\s+of)?\s+"
+    r"\d{1,2}(?:\s*-\s*\d{1,2})?\s+"
+    r"(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[a-z]*\s+\d{4}\b",
+    re.I)
 
 
 def obituary_years_in_line(text: str) -> tuple:
@@ -505,8 +517,14 @@ def obituary_years_in_line(text: str) -> tuple:
 
     Ranges are removed as a SPAN, not as two years, so `1815-2013` contributes
     nothing while a real `d. 1968 ... obituary 22 AUG 1968` keeps its 1968.
+
+    ⚠ NOTE DATES ARE REMOVED TOO (22 DEC 2026): "read at the image 15 DEC 2026" and
+    "as amended 15 DEC 2026" say when WE worked, not when the notice was printed.
+    Measured: all seven live findings were a person's own obituary, flagged on such a
+    date. Only a full date governed by a note verb goes; "published" is not one.
     """
-    return tuple(int(y) for y in _LINE_YEAR_RE.findall(_COLLECTION_RANGE_RE.sub(" ", text or "")))
+    s = _COLLECTION_RANGE_RE.sub(" ", _NOTE_DATE_RE.sub(" ", text or ""))
+    return tuple(int(y) for y in _LINE_YEAR_RE.findall(s))
 
 
 def obituary_postdates_findings(vault=None):

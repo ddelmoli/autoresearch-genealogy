@@ -113,6 +113,22 @@ check("a bare line with one year",
       H.obituary_years_in_line('obituary indexed 1958'), (1958,))
 check("no years at all", H.obituary_years_in_line('obituary, undated'), ())
 
+print("\n=== obituary_years_in_line: the date WE read a record is not its date ===")
+check("'read at the image' date ignored, publication year kept",
+      H.obituary_years_in_line('own obituary, 25 NOV 1984 (read at the image 15 DEC 2026)'), (1984,))
+check("ruling dates ignored",
+      H.obituary_years_in_line('obituary 3 OCT 2005 (counted, limb (f) as amended 15 DEC 2026; '
+                               'operator ruling 07 AUG 2026)'), (2005,))
+check("'persona read' date ignored",
+      H.obituary_years_in_line('obituary 8 DEC 2000 (her persona read 20 DEC 2026)'), (2000,))
+# POSITIVE CONTROLS: a later notice must survive the stripping.
+check("a relative's later obituary keeps its year beside a note date",
+      H.obituary_years_in_line('obituary published 12 MAY 2011 (read at the image 15 DEC 2026)'), (2011,))
+check("an unanchored later date is kept",
+      H.obituary_years_in_line('obituary, 15 DEC 2026'), (2026,))
+check("a year with no full date is kept even after a note verb",
+      H.obituary_years_in_line('obituary read 2026'), (2026,))
+
 print("\n=== the two structural filters, each with its worked failure ===")
 # 1. ONE locator per line. A legacy multi-locator bullet carries HARVEST METADATA,
 #    and the harvest YEAR reads as an event year -- 7 of 17 first-draft findings.
