@@ -109,11 +109,11 @@ Do not run source-backed tree expansion until living people are protected and th
 
 ## Step 5: Run A Verification Prompt
 
-1. Open Claude Code in your genealogy vault directory, or use another AI tool that can read your files.
-2. Type `/autoresearch` if your tool supports it, or paste the prompt contents directly.
-3. Paste [05 Source Citation Audit](../prompts/05-source-citation-audit.md) or [02 Cross-Reference Audit](../prompts/02-cross-reference-audit.md).
-2. Replace placeholders
-3. Let it run
+1. Open your genealogy folder in Claude Code, or in another AI tool that can read your files.
+2. Open [05 Source Citation Audit](../prompts/05-source-citation-audit.md) or [02 Cross-Reference Audit](../prompts/02-cross-reference-audit.md) and copy all of its text.
+3. Paste the text into the chat.
+4. Replace anything shown in `[SQUARE BRACKETS]` with your own details, or ask the AI to ask you for them before it starts.
+5. Send it and let it run.
 
 This gives you a source map and discrepancy list before the AI tries to add new ancestors.
 

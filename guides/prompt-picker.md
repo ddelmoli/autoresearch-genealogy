@@ -78,6 +78,10 @@ Next action: use `guides/bundles/dna-pack.md`.
 
 Do not assign ethnicity estimates or small DNA segments to a specific ancestor unless documentary records support the same relationship.
 
+### I want everything I can find about one deceased person
+
+Next action: run `prompts/25-person-research-sweep.md`.
+
 ### I already have a sourced tree and want deeper searches
 
 Next action: use `guides/bundles/advanced-pack.md`.
@@ -99,6 +103,18 @@ Next action: use `guides/bundles/advanced-pack.md`.
 | [11 Immigration Search](../prompts/11-immigration-search.md) | You need passenger lists, border crossings, naturalization records, or origin clues | [review card](../review-cards/11-immigration-search.md) |
 | [12 DNA Chromosome Analysis](../prompts/12-dna-chromosome-analysis.md) | You have segment data and want leads that stay separate from documentary proof | [review card](../review-cards/12-dna-chromosome-analysis.md) |
 | [13 Image Archive Deep Dive](../prompts/13-image-archive-deep-dive.md) | The records you need are scanned page images with no searchable index, so you must browse, read, and crop the entry yourself | [review card](../review-cards/13-image-archive-deep-dive.md) |
+| [16 AAD Military Sweep](../prompts/16-aad-military-sweep.md) | You have US ancestors who may have served in World War II or later, and want records from the National Archives databases | [review card](../review-cards/16-aad-military-sweep.md) |
+| [17 FamilySearch Tree Contribution](../prompts/17-familysearch-tree-contribution.md) | You want to add well-sourced deceased people to the shared FamilySearch tree, approving each change yourself | [review card](../review-cards/17-familysearch-tree-contribution.md) |
+| [18 Edge Verification](../prompts/18-edge-verification.md) | Your tree has parent or spouse links marked `?` that should be checked against FamilySearch | [review card](../review-cards/18-edge-verification.md) |
+| [19 FamilySearch Source Harvest](../prompts/19-fs-source-harvest.md) | Your ancestors have FamilySearch profiles and you want their attached source references in your notes | [review card](../review-cards/19-fs-source-harvest.md) |
+| [20 Creative Vault Review](../prompts/20-creative-vault-review.md) | You have worked through the tree already and want a fresh look for missed clues | [review card](../review-cards/20-creative-vault-review.md) |
+| [21 Session Start](../prompts/21-session-start.md) | You run regular sessions with the scripts and are opening one | [review card](../review-cards/21-session-start.md) |
+| [22 Research Iterations](../prompts/22-research-iterations.md) | Session Start is done and you are ready to research | [review card](../review-cards/22-research-iterations.md) |
+| [23 Session Review](../prompts/23-session-review.md) | The research is done and you want the results checked | [review card](../review-cards/23-session-review.md) |
+| [24 Session Close](../prompts/24-session-close.md) | The review is done and you are filing the session | [review card](../review-cards/24-session-close.md) |
+| [25 Person Research Sweep](../prompts/25-person-research-sweep.md) | You want one deceased person researched everywhere possible and their life written up | [review card](../review-cards/25-person-research-sweep.md) |
+
+Prompts 17 to 19 need a FamilySearch account and a browser where you are signed in. Prompts 21 to 24 are the four parts of one session, run in order, and suit large vaults that use the scripts. If you are new, you do not need any of these yet. There are no prompts 14 or 15.
 
 ## Risky States
 

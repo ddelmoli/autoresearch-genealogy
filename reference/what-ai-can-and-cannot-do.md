@@ -26,10 +26,10 @@ A real project produced 105 vault files spanning 9 generations across 6 family l
 ## What AI Cannot Do
 
 ### Database Access
-- **Login-required databases**: AI cannot access Ancestry.com, Newspapers.com, MyHeritage records, FamilySearch individual records, or any database requiring authentication
-- **CAPTCHA-protected sites**: Some archives (Riksarkivet, Friedhöfe Wien) use CAPTCHAs that block automated access
-- **Subscription databases**: Arkiv Digital, Archion, Fold3, and similar paid services are inaccessible
-- **Interactive search interfaces**: Some databases require JavaScript-heavy navigation that AI cannot perform
+- **Get past a login on its own**: Ancestry.com, Newspapers.com, MyHeritage, FamilySearch records and similar sites need an account. AI using ordinary web search cannot see them. An AI tool that can work in your browser, such as Claude in Chrome, can use them where you have already signed in
+- **Replace a subscription**: Paid services such as Arkiv Digital, Archion and Fold3 need your own subscription or library access. Check each site's terms before you let an AI tool work in it
+- **Pass a CAPTCHA**: Some archives (Riksarkivet, Friedhöfe Wien) use CAPTCHAs that block automated access. You have to complete those yourself
+- **Work every search page reliably**: With a browser, AI can use many interactive search pages, but some ignore its input or fail to load. An empty result may mean the search failed, not that the record is missing
 
 ### Verification
 - **Guarantee accuracy**: AI can and will make mistakes. Hallucinated ancestors, misread dates, and incorrect relationship assignments are all possible. Human review is essential.
