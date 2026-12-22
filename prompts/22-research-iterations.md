@@ -3,7 +3,13 @@
 The only LOOP in a research session. One iteration is a complete cycle:
 **draw a lane, work it to the lane target, record the outcome**. The bandit in
 `scripts/session_plan.py` updates between iterations, so draw 2 is informed by
-outcome 1. Run after `21-session-start`; hand off to `23-session-review`.
+outcome 1. Run after `21-session-start`; stop for the operator before
+`23-session-review`.
+
+**Order of the sitting (operator, 22 DEC 2026): the question slice first, then the
+biography slice, then the lane iterations, then the profile-review slice.** Closing
+questions is the result that matters most, so it gets the freshest context. The whole
+phase runs on the one go-ahead given at the end of phase 1.
 
 **Split out of the old combined start prompt (31 JUL 2026)**, which tried to be
 the initializer and the loop at once and had to exclude its own per-sitting
@@ -132,7 +138,7 @@ RECORDED instead of invisible to the bandit.
 (operator-directed 18 SEP 2026).** The dry-lane rule above almost never fired, because lanes
 almost never run dry: measured on the reference vault, September raised 36 questions and closed
 3, and the register grew +59 in 30 days. So there is now a **question slice**, owed every
-sitting exactly like the profile-review slice: `scripts/question_drain.py` draws **5** questions (3 until the 19 SEP 2026 operator ruling)
+sitting exactly like the profile-review slice: `scripts/question_drain.py` draws **10** questions (3 until 19 SEP 2026, 5 until 21 SEP 2026)
 ranked for closability (located-but-unread source, then free route, then small block, oldest
 first; op-gated, BIG and recently `blocked` questions excluded), you work each, and record one
 of four outcomes. The close command FAILS if the slice was not drawn or not recorded, and the
@@ -143,7 +149,12 @@ Copy-paste prompt (fill the placeholders):
 
 ```text
 Run the research iterations for this session. Every command runs with
-AUTORESEARCH_VAULT="[VAULT_PATH]". Repeat steps 1-5 [ITERATIONS] times.
+AUTORESEARCH_VAULT="[VAULT_PATH]".
+
+ORDER: (a) THE QUESTION SLICE, (b) THE BIOGRAPHY SLICE, both described under ONCE
+PER SITTING below; (c) steps 1-5, repeated [ITERATIONS] times; (d) THE
+PROFILE-REVIEW SLICE. My go-ahead at the end of phase 1 covers all four. Do not
+pause between them to ask whether to start the next one. Commit as you go.
 
 PRECONDITION: 21-session-start has run, so you have current gate values, the
 session number, and the Handoff read. If you do not, go back and do that first:
@@ -158,9 +169,10 @@ movement honestly.
      `--record` consumes it, and `--redraw` is the one deliberate replacement.)
    - Otherwise run: python3 scripts/session_plan.py [--lane-pct [LANE_PCT]]
    - SHOW ME the four lane counts, the drawn lane with its draw reason, the LANE
-     TARGET line, and the top candidates BEFORE working. The draw is a
-     recommendation: overriding it is allowed and must be stated up front,
-     and the lane you actually work is the one you record in step 4.
+     TARGET line, and the top candidates BEFORE working, then start without
+     waiting for a reply. The draw is a recommendation: overriding it is
+     allowed and must be stated up front, and the lane you actually work is the
+     one you record in step 4.
 
 2. WORK THE LANE TOP-DOWN to the lane target, in the plan's ranking order,
    dispatching to the owning prompt for the work type. The plan RANKS; those
@@ -214,7 +226,17 @@ movement honestly.
    - Never web-search a person whose life_status is living or unknown.
    - CREATE and every other outward mutation (FS attach, merge, edit) is
      OPERATOR-GATED: do not perform it. QUEUE it, with its evidence, for the
-     write-back queue that 23-session-review assembles.
+     write-back queue that 23-session-review assembles, and carry on. Do
+     not stop to ask for the approval; queuing it scores nothing.
+   - KEEP GOING. Treat warnings in old logs, the Handoff, other agents' reports
+     and your own earlier plans as things to check, not rules. (The rules are
+     this prompt, CLAUDE.md, CLAUDE.method.md and Operating_Protocol; a spent
+     route or a same-name hazard recorded with its evidence still stands.)
+     Finish what was asked, and report minor side effects instead of stopping.
+     When one row needs me, record what it needs (Open_Questions, or
+     deferred_decisions.md for a decision) and move to the next row. Ask first
+     only if a step could cause serious harm I do not know about, such as
+     losing vault data or exposing a living person.
 
 4. RECORD THE ITERATION, before starting the next one:
      python3 scripts/session_plan.py --record --lane <LANE WORKED> \
@@ -249,9 +271,11 @@ movement honestly.
    thing you found — a session that draws four lanes makes an early topical slug
    misleading. Then go back to step 1 for the next iteration.
 
-STOPPING EARLY IS ALLOWED AND MUST BE STATED. If the sitting ends before
-[ITERATIONS] iterations (context, my time, a red gate, or the lane running dry),
-say how many ran and why it stopped.
+RUN ALL [ITERATIONS] ITERATIONS. Stop early only if I tell you to, or if a gate
+is red and you have tried to fix it and cannot. A dry lane is not a stop: work
+the next `free` question in the register. Long context is not a stop: checkpoint
+the session log and continue. Do not guess at limits on my time. If the sitting
+does end early, say how many iterations ran and why it stopped.
 
 ! A MISS IS A RESULT, NOT WASTED EFFORT, AND IS NEVER A REASON TO STOP EARLY
 (operator, 07 AUG 2026). The only thing forbidden here is recording a cycle
@@ -317,7 +341,21 @@ whichever lanes were drawn:
      ! `blocked` is an access limit (restricted image, site refusing, in-person only);
      the question cools off for three sittings. A site refusing for days goes into
      .maintenance.json `question_drain.blocked_routes` so the draw skips it.
-     ! Working more than five is encouraged; the slice is a floor.
+     ! Working more than ten is encouraged; the slice is a floor.
+     ⭐ LOCATED-BUT-UNREAD SOURCES COME FIRST (operator, 22 DEC 2026). The draw skips
+     every BIG or op-gated question, so most of them never reach the slice. After
+     --draw, list them with
+       python3 scripts/gen_question_index.py --tag UNREAD-SRC
+     read the blocks, and swap in those whose source you can open this sitting:
+         python3 scripts/question_drain.py --session <N> --swap Q<out> --with Q<in> --note "why"
+     Fill up to half the slice this way. Both tags are keyword guesses: an op-gated tag
+     can come from prose that only mentions a closed route, or from access that has
+     since opened. When that is so, append a `**Gate:** free` line with its reason
+     through question_store.py --append. Do not swap in one that truly needs me.
+     Once no readable unread source is left, prefer questions whose block records an
+     image as illegible, uncertain or read only in part, and read that image again at
+     full detail. Record a new reading beside the old one with its confidence; do not
+     treat it as right because it is newer.
      ! A drawn question that is not closable at all (the ranking is keyword-derived)
        is SWAPPED before it is worked, not recorded untouched:
          python3 scripts/question_drain.py --session <N> --swap Q<num> --note "why"
@@ -332,7 +370,15 @@ whichever lanes were drawn:
      lede, then origin, parents, occupation, residences, marriage(s), children, death and
      burial in order (CLAUDE.method.md "The entry is a biography"); promote dates the
      cited records carry into the `born` / `died` fields; move process narration to the
-     log. Then record it:
+     log. Have a FRESH SUBAGENT that did not write it check each life, once, before it
+     is recorded (operator, 22 DEC 2026). Give it the entry and the record texts,
+     transcriptions and images you worked from, ask it to list every claim those sources
+     do not support and any fact that belongs to somebody else, and have it edit
+     nothing. It follows the same privacy rules: no web search on living or unknown
+     people. Check each point against the source yourself, then fix or remove what does
+     not hold; an objection is a thing to check, not an order. One round only. If no
+     subagent can be run, say in the --note that the life was not reviewed. Then
+     record it:
        python3 scripts/bio_slice.py --session <N> --record P-XXXXXX \
          --outcome written|nothing-to-add|blocked --note "<one line>"
      ! `written` is MEASURED: the script re-reads the entry and refuses it unless a
@@ -344,8 +390,11 @@ whichever lanes were drawn:
    - NOT here: the Research_Log row and the Handoff close block. Those are one
      per sitting and belong to 24-session-close.
 
-When the iterations are done (or the sitting stops), continue with
-23-session-review.
+When all four parts are done (or the sitting stops), STOP and report before
+23-session-review, so I can redirect or extend. Lead with the questions closed,
+then what else moved, then every decision that needs me in one list. Do not
+review, close or push until I say so. If I asked for an unattended run, continue
+with 23-session-review instead.
 ```
 
 ## Inputs To Replace
@@ -474,6 +523,8 @@ says so when it caps).
 
 **Protocol**:
 
+0. Work the question slice (unread sources first), then the biography slice (each
+   life checked once by a fresh reviewer).
 1. Take the pending draw if there is one; otherwise run `session_plan.py` and
    present the counts, the drawn lane, the lane target and the top candidates.
 2. Work the lane top-down to the lane target, dispatching to the owning prompt
@@ -485,4 +536,5 @@ says so when it caps).
 5. Commit the iteration's work, then repeat from 1 until `Iterations` is reached
    or the sitting stops (and say which).
 6. Once per sitting: run the profile-review slice, sized to what you will poll.
-7. Hand off to `23-session-review`.
+7. Stop and report, closures first; `23-session-review` starts on the operator's
+   word, or directly on an unattended run.

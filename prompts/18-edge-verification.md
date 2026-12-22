@@ -8,7 +8,7 @@ This prompt is the verify/validate half of the Phase-2 edge work: `build_edges.p
 
 Most `?` edges that point at a relative who exists on FS will **CONFIRM** cleanly — the vault edge graph has been built from GEDCOM + vault narrative, both of which usually agree with FS. The valuable minority outcomes are:
 
-- **CONTRADICTED** (rare, high-value): FS shows a *different* parent couple or spouse than the vault's `?` edge. This is a stop-and-ask gate that produces an Open_Question — a contradiction usually means either a vault error worth fixing or a genuine FS disagreement worth understanding. Never silently pick a side.
+- **CONTRADICTED** (rare, high-value): FS shows a *different* parent couple or spouse than the vault's `?` edge. This is a hold on that one edge that produces an Open_Question — a contradiction usually means either a vault error worth fixing or a genuine FS disagreement worth understanding. Never silently pick a side.
 - **FS-GAP** (common on sparse-curation lines — Jewish/Italian/Polish): the vault edge is right but FS hasn't been linked yet (the relative exists on FS but the parent/child edge was never wired, or the relative is `fs: none`). The `?` stays; the edge is queued for prompt-17 to push up.
 - **FS-CONFLATION**: FS attaches the person to *two or three* parent-couples (merge churn). The vault edge is the correct subset; queue the wrong FS couples for the detach/re-parent cleanup recipe.
 
@@ -40,7 +40,7 @@ A WebSearch/WebFetch-only run cannot read the SPA family pages and so cannot ver
 
 **Guard**:
 - **Read-only on FamilySearch.** This prompt performs ZERO FS mutations (no add, no detach, no save). It only reads `/tree/person/family/{PID}`. Every FS fix it finds is *routed*, never executed: FS-GAP → prompt-17 queue; FS-CONFLATION → `reference_fs_edit_reparent_method` cleanup queue.
-- **Contradiction = hard stop-and-ask + Open_Question.** When FS shows a parent/spouse that disagrees with a vault `?` edge, do NOT drop, change, or remove the edge. Write an `Open_Questions.md` entry (vault edge vs FS edge, both ids + names + the conflicting source), then stop and surface it to the operator. A contradiction must be understood (vault error? FS error? two different same-name people?) before either side is changed. Resolution is operator-directed.
+- **Contradiction = leave the edge, write an Open_Question, continue.** When FS shows a parent/spouse that disagrees with a vault `?` edge, do NOT drop, change, or remove the edge. Write an `Open_Questions.md` entry (vault edge vs FS edge, both ids + names + the conflicting source), then go on to the next edge and list every contradiction for the operator at the end of the run. A contradiction must be understood (vault error? FS error? two different same-name people?) before either side is changed. Resolution is operator-directed.
 - **Vault writes are autonomous only for CONFIRMED edges** (dropping the `?` via `verify_edges.py`), under the pre-commit hook. Removing or rewriting an edge requires the operator decision from a resolved Open_Question.
 - **Privacy gate**: skip any node whose meta is `life_status: living` or `life_status: unknown` — do not walk or verify their edges. Their `?` stays and counts toward the floor.
 - **Held-out conflations stay held out**: do not touch edges flagged `dup` or otherwise marked as a known pending merge; leave their `?`.

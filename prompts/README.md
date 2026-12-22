@@ -111,7 +111,7 @@ by what one unit means in the drawn lane. It defaults to
 `session_plan.lane_target_percent` once the two diverge in cost.
 
 ⚠ **Some things are per-SITTING, not per-iteration**, however large `Iterations`
-is: the profile-review slice runs **once** (sized by `sample_percent`), and you
+is: the question, biography and profile-review slices each run **once**, and you
 write **one** Research_Log row and **one** Handoff close block. Phase 2 records
 each cycle with `session_plan.py --record`, so phase 4 runs `session_close.py`
 *without* `--lane/--outcome`; passing them there would count one cycle twice.

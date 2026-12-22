@@ -146,11 +146,14 @@ Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
       probes, then one password-manager request per batch of up to five
       signed-out sites). Report one line: N signed in, and name any still
       signed out or down. If I am away, probe only and report; do not start a
-      sign-in nobody can approve. A signed-out site answers with a sign-in
+      sign-in nobody can approve. If I am present, run this check without
+      asking first: the password manager's own prompt is my approval. A
+      signed-out site answers with a sign-in
       page, and its "no records" is not a finding, so the lanes that need a
       signed-out site wait for it.
    Then: if I am present, ask with AskUserQuestion (multiSelect) and act on the
-   answers. If I am away or this is an autonomous run, Operating_Protocol wins
+   answers; put the phase 2 go-ahead (step 6) in the same call, so I am asked
+   once. If I am away or this is an autonomous run, Operating_Protocol wins
    ("keep working, do not stop to ask"): queue the item in deferred_decisions.md
    with what it is and why it needs me, and carry on to phase 2. "BEFORE other
    work" in the heartbeat's own wording is NOT a licence to block.
@@ -168,7 +171,9 @@ Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
 
 6. HAND OFF TO PHASE 2. Report: the vault and its source, gate state vs
    baseline, the session number, the pending draw (or none), the operator list,
-   and the rename line. Then continue with 22-research-iterations
+   and the rename line. If I am present, ask ONE go-ahead that covers the whole
+   of phase 2 (the slices and all [ITERATIONS] iterations), and after a yes do
+   not ask again until phase 2 stops. Then continue with 22-research-iterations
    (Iterations = [ITERATIONS], Lane target = [LANE_PCT]).
 ```
 
@@ -258,4 +263,5 @@ passes through as [ITERATIONS].
    write-back queue depth once: ask if the operator is present, queue if away.
    Check the site sign-ins (session-logins skill) and report any still out.
 5. Propose the rename command from the Handoff's stored suggestion, reconciled.
-6. Report the six items and hand off to `22-research-iterations`.
+6. Report the six items, take one go-ahead for all of phase 2, and hand off to
+   `22-research-iterations`.

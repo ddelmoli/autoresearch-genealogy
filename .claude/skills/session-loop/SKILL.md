@@ -14,6 +14,12 @@ Four phase prompts, in order. The loop is the phases, not an ad-hoc sitting.
 | 3 | `prompts/23-session-review.md` | Reconcile against the tools, re-measure every lane metric, assemble the write-back queue |
 | 4 | `prompts/24-session-close.md` | File the sitting and set up the next draw |
 
+**Where a sitting pauses (operator, 22 DEC 2026).** One go-ahead at the end of phase 1
+covers all of phase 2: the question slice, the biography slice, the lane iterations, then
+the profile-review slice. Do not ask between them. Stop and report before phase 3, closures
+first and decisions for the operator in one list. An unattended run continues instead.
+Purchases and outward writes always wait for approval.
+
 The default unit of research work inside phase 2 is
 `prompts/25-person-research-sweep.md`.
 
@@ -130,6 +136,10 @@ python3 scripts/question_drain.py --session N --record Q185 --outcome resolved -
 python3 scripts/question_drain.py --heartbeat                 # net flow: raised vs closed
 ```
 
+- **Located-but-unread sources first.** The draw skips BIG and op-gated questions, which is
+  where most `UNREAD-SRC` rows sit. List them with `gen_question_index.py --tag UNREAD-SRC`
+  and swap readable ones in with `--swap ... --with ...`, up to half the slice. Then prefer
+  images recorded as illegible or uncertain. Detail in prompt 22.
 - **resolved**: write the terminal heading first (`question_store.py --resolve`); the
   script refuses `resolved` on a live question.
 - **advanced**: the next document is now named. Real work, but the register does not shrink.
@@ -159,6 +169,8 @@ python3 scripts/bio_slice.py --heartbeat                      # BIO_COMPLETE + w
 
 - **written**: MEASURED. The script re-reads the entry and refuses the outcome unless a facet
   was gained or 3+ lines of biography were added since the draw.
+- Before recording `written`, a **fresh subagent checks the life once** against its sources
+  and edits nothing; you verify each point, then fix or remove what does not hold.
 - **nothing-to-add**: the cited sources hold nothing more; the note names what was read.
 - **blocked**: an access limit.
 - Write the life in the entry's biography order (lede, origin, parents, occupation,
