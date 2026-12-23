@@ -659,6 +659,39 @@ def probe_targets(cand, state, today):
     return out
 
 
+def slice_gaps(candidates, state, today, cadence, since=None):
+    """What still stands between this sitting's slice and `--complete`.
+
+    ** WHY (22 DEC 2026). ** A sitting polled 15 of the 24 people available, on one
+    site of the three the draw had printed for each, stopped by its own choice and
+    then ran `--complete`. Nothing refused, so the clock told the next session the
+    slice was done. A written rule against stopping short already existed and had
+    been broken before, which is why this is a check and not another note.
+
+    Returns (undrawn, unprobed): people still offered while the slice is below its
+    size, and [(candidate, [platforms])] for people polled this sitting whose
+    missing external ids were not looked for on every platform. `since` is the last
+    completed slice, so a sitting that crosses midnight is judged whole.
+    """
+    by_id = {c["id"]: c for c in candidates}
+    polled = []
+    for vid, e in state.get("entries", {}).items():
+        d = parse_date(e.get("last_polled"))
+        if d and (d == today or (since and since < d <= today)):
+            polled.append(vid)
+    left = cadence - len(polled)
+    undrawn = allocate(candidates, state, today=today, cadence=left)["draw"] if left > 0 else []
+    unprobed = []
+    for vid in polled:
+        c = by_id.get(vid)
+        if c is None:            # left the pool since (merged, now living, retired)
+            continue
+        missing = [p for p, _why in probe_targets(c, state, today)]
+        if missing:
+            unprobed.append((c, missing))
+    return undrawn, unprobed
+
+
 def resolve_sample_percent(config, override=None):
     """The effective rate for this run, and WHERE it came from.
 
@@ -826,7 +859,9 @@ def heartbeat(vault):
           f"{'DUE' if due else 'OK'} ({cadence}); {tally}"
           + ("" if not due else
              " — ACTION: run scripts/profile_review.py for the draw, poll it, "
-             "--record each outcome, then --complete."))
+             "--record each outcome, then --complete.")
+          + ("" if not cfg.get("last_blocked") else
+             f" LAST SLICE CLOSED WITH GAPS ({cfg['last_blocked'].get('reason')})."))
     return 0
 
 
@@ -1021,7 +1056,13 @@ def main():
     ap.add_argument("--probed", default="", help="With --record: platforms probed, "
                                                  "comma-separated (fs,wt,anc).")
     ap.add_argument("--complete", action="store_true",
-                    help="Reset the cadence clock in .maintenance.json.")
+                    help="Reset the cadence clock in .maintenance.json. REFUSED while "
+                         "anyone in the slice is unpolled, or was polled without looking "
+                         "on every platform the draw named.")
+    ap.add_argument("--blocked", metavar="REASON",
+                    help="With --complete: finish despite gaps that an ACCESS BLOCK left (a "
+                         "site down or refusing). Recorded in .maintenance.json and shown in "
+                         "the banner. Never for a slice stopped by choice.")
     ap.add_argument("--migrate-keys", action="store_true",
                     help="One-time repair: re-key any entry recorded under an FS PID "
                          "to its vault id, so its cooldown is actually read. "
@@ -1083,6 +1124,12 @@ def main():
               + (f" (arm {args.arm})" if args.arm else "")
               + (f"; probed {', '.join(probed)}" if probed else "")
               + f" -> {os.path.basename(path)}")
+        c = next((c for c in build_candidates(vault)
+                  if c["id"] == args.record or c["pid"] == args.record), None)
+        missing = [p for p, _why in probe_targets(c, state, today)] if c else []
+        if missing:
+            print(f"  STILL TO CHECK for this person: {', '.join(missing)} "
+                  f"(--complete will refuse until they are)")
         return 0
 
     if args.complete:
@@ -1091,6 +1138,27 @@ def main():
             cfg = json.load(f)
         if CONFIG_KEY not in cfg:
             raise SystemExit(f"profile_review: no `{CONFIG_KEY}` block in {p} to complete")
+        cands = build_candidates(vault)
+        pct, _src, _std = resolve_sample_percent(cfg[CONFIG_KEY], args.sample_percent)
+        cadence, _want, _ceiling = resolve_cadence(cfg[CONFIG_KEY], len(cands), pct)
+        undrawn, unprobed = slice_gaps(cands, state, today, cadence,
+                                       since=parse_date(cfg[CONFIG_KEY].get("last_checked")))
+        if undrawn or unprobed:
+            print(f"SLICE NOT FINISHED: {len(undrawn)} not polled, "
+                  f"{len(unprobed)} polled without every platform.", file=sys.stderr)
+            for c in undrawn:
+                print(f"  not polled: {c['id']}  {c['name']}", file=sys.stderr)
+            for c, plats in unprobed:
+                print(f"  not checked on {', '.join(plats)}: {c['id']}  {c['name']}",
+                      file=sys.stderr)
+            if not (args.blocked or "").strip():
+                raise SystemExit("profile_review: --complete REFUSED. Finish the rows above; "
+                                 "--blocked REASON is only for a site that would not answer.")
+            cfg[CONFIG_KEY]["last_blocked"] = {
+                "date": today.isoformat(), "reason": args.blocked.strip(),
+                "not_polled": len(undrawn), "not_probed": len(unprobed)}
+        else:
+            cfg[CONFIG_KEY].pop("last_blocked", None)
         cfg[CONFIG_KEY]["last_checked"] = today.isoformat()
         with open(p, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)

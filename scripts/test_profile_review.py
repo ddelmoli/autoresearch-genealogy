@@ -733,6 +733,36 @@ def test_floor_unmet_names_the_right_cause():
 
 
 
+def test_complete_refuses_an_unfinished_slice():
+    """22 DEC 2026: a slice stopped by choice, on one site of three, was completed."""
+    print("\n-- an unfinished slice has gaps, a finished one has none --")
+    cands = [cand(i, "LOW_COVERAGE", ark_count=2) for i in range(4)]
+    st = PR.empty_state()
+    for c in cands[:2]:
+        PR.record(None, st, c["id"], "hit", arm="LOW_COVERAGE", probed=["fs"], today=TODAY)
+    undrawn, unprobed = PR.slice_gaps(cands, st, TODAY, cadence=10)
+    check({c["id"] for c in undrawn} == {c["id"] for c in cands[2:]},
+          "people left in the draw are named")
+    check([p for _c, p in unprobed] == [["wt", "anc"]] * 2,
+          "one site of three leaves the other two outstanding")
+    st = PR.empty_state()
+    for c in cands:
+        PR.record(None, st, c["id"], "miss", arm="LOW_COVERAGE",
+                  probed=["fs", "wt", "anc"], today=TODAY)
+    check(PR.slice_gaps(cands, st, TODAY, cadence=10) == ([], []),
+          "every person on every platform: no gaps")
+    st = PR.empty_state()
+    PR.record(None, st, cands[0]["id"], "hit", arm="LOW_COVERAGE",
+              probed=["fs", "wt", "anc"], today=TODAY)
+    check(PR.slice_gaps(cands, st, TODAY, cadence=1) == ([], []),
+          "a full slice does not owe the rest of the pool")
+    st = PR.empty_state()
+    PR.record(None, st, cands[0]["id"], "hit", arm="LOW_COVERAGE", probed=["fs"],
+              today=TODAY - timedelta(days=1))
+    check(len(PR.slice_gaps(cands, st, TODAY, 1, since=TODAY - timedelta(days=2))[1]) == 1,
+          "a poll made before midnight still counts as this sitting's")
+
+
 def main():
     test_exploration_floor()
     test_floor_negative_control()
@@ -760,6 +790,7 @@ def main():
     test_fs_probed_alone_does_not_retire()
     test_route_survives_the_candidate_seam()
     test_floor_unmet_names_the_right_cause()
+    test_complete_refuses_an_unfinished_slice()
     print(f"\n{PASS} passed, {FAIL} failed")
     raise SystemExit(1 if FAIL else 0)
 

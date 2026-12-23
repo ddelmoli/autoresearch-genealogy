@@ -65,6 +65,9 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
      entry recorded with --record. On a partial slice, omit it and name the
      unpolled entries; resetting the clock on unpolled work lies to the next
      session.
+     Since 22 DEC 2026 the script REFUSES while anyone in the slice is unpolled
+     or was not looked for on every site the draw named. Finish them; `--blocked
+     REASON` is only for a site that would not answer, never for stopping early.
    - With --session N the close also runs the QUESTION SLICE gate
      (question_drain.check): FAIL if the sitting's slice was not drawn or a drawn
      question is unrecorded; CHECK if the slice closed nothing, in which case
