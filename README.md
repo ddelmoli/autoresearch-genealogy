@@ -210,6 +210,7 @@ This is [ddelmoli/autoresearch-genealogy](https://github.com/ddelmoli/autoresear
 | **Person records** | `person_store.py` reads and writes people whether a vault keeps one file per person (the default) or many people per family file. `convert_person_model.py` moves between the two. |
 | **Dates** | `gdate.py` handles [GEDCOM 7](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html) dates, including approximate dates, ranges and older calendars. |
 | **Audits** | Checks for duplicate or missing ids, contradictory dates, broken family links, facts credited to the wrong person, and thin sourcing. |
+| **Scan checks** | `artifact_check.py` finds saved "scans" that are really error messages. `scan_log.py` records each register page as it is read and lists the gaps before you call a search negative. |
 | **Research sessions** | `session_plan.py`, `question_drain.py` and `bio_slice.py` choose the work and record what came of it. `session_close.py` files the session. |
 | **Privacy checks** | Living people's details in a vault, and private names or record ids in this repository. |
 | **Session visualizer** | A local web page that shows a session in plain English as it runs. See the [visualizer guide](workflows/visualizer-session.md). |

@@ -56,7 +56,7 @@ This is the prompt for collections that are scanned but not transcribed or index
 
 7. **Synthesize**: Create or update a transcription note from `[VAULT_PATH]/templates/transcription.md`. Fill the `source` and `evidence_crop` fields, transcribe the entry, mark unreadable text `[unclear]`, and extract facts with confidence levels. Add `strong_signal` or `moderate_signal` events to `Family_Tree.md` with the image citation; route weak or single-source events to `Open_Questions.md`.
 
-8. **Log and exhaust**: In `Research_Log.md`, record the archive, collection, image range checked, queries and page numbers, the entry found or the negative result, and the crop path. If the event is unresolved, log the exact page range already checked so the next iteration does not repeat it. Move to the next target. Treat the collection as exhausted only when the bracketing year range has been read end to end.
+8. **Log and exhaust**: In `Research_Log.md`, record the archive, collection, image range checked, queries and page numbers, the entry found or the negative result, and the crop path. If the event is unresolved, log the exact page range already checked so the next iteration does not repeat it. If the toolkit scripts are available, log each page with `scripts/scan_log.py` as you read it, and call a volume searched only when `--show --require-complete` passes; otherwise state the range actually read. Move to the next target. Treat the collection as exhausted only when the bracketing year range has been read end to end.
 
 ## Tips
 

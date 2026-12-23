@@ -9,6 +9,8 @@ description: Research a person across archives and cite what you find — the mu
 point.** The default unit of work is the full multi-resource sweep
 (`prompts/25-person-research-sweep.md`), not a single-host harvest. Log every
 resource consulted, including the empty ones — a negative result is data.
+When reading register images, log each page with `scripts/scan_log.py` and run
+`scripts/artifact_check.py` on saved pages: a "not found" covers only pages read.
 
 ## Check before searching
 

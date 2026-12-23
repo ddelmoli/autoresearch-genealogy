@@ -50,6 +50,14 @@ Sort every scanned file into one of four categories:
 
 Network downloads can return error pages (HTML, JSON error blobs, Cloudflare challenge pages) with a `.jpg` extension. These are typically a few KB of ASCII text. Running `sips`, `tesseract`, or the multimodal `Read` tool on such a file produces cryptic errors or silently bad output, and any "OCR negative" finding from such a batch is unreliable. Validate every image before processing.
 
+**With the toolkit** (checks every image and PDF in a folder, or the whole vault if you name none, and shows what was saved instead):
+
+```bash
+python3 scripts/artifact_check.py path/to/dir
+```
+
+Without the scripts, use the commands below.
+
 **Single-file check** (returns just the MIME type; `image/jpeg` means valid):
 
 ```bash

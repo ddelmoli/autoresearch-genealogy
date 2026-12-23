@@ -13,11 +13,12 @@ Italian genealogical research is defined by decentralization. Civil registration
 ## Key Databases
 
 ### Antenati (Portale Antenati)
-- **URL**: https://www.antenati.san.beniculturali.it/
+- **URL**: https://antenati.cultura.gov.it/ (the older `antenati.san.beniculturali.it` address did not respond on 2026-12-22)
 - **Coverage**: Digitized civil registration images from many Italian provinces. Browse by province, comune, record type, and year.
 - **Cost**: Free
-- **Searchable**: Browse-only (navigate by province and comune)
+- **Searchable**: Partly. **Search by Name** finds people only in registers that have been indexed, which is a minority. For the rest, use **Search registers** by comune, record type and year, and read the images.
 - **AI accessibility**: Browser-only. Italian language interface, image-based records.
+- **Use**: An empty name search does not mean there is no record. Read the register's own annual or ten-year index, then the acts themselves.
 
 ### FamilySearch (Italy collections)
 - **URL**: https://www.familysearch.org/

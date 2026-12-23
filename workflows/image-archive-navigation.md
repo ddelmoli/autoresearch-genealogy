@@ -36,6 +36,12 @@ montage ~/Files/Genealogy/Collection/*.jpg \
 
 Use the contact sheet to find where the target year begins, then record the candidate image range (for example "images 80668640 through 80668660").
 
+If you saved the pages, check that they are really images before you count them. A refused download is often an error message with a `.jpg` name:
+
+```bash
+python3 scripts/artifact_check.py ~/Files/Genealogy/Collection
+```
+
 ### Stage 3: Read at Full Size
 
 Open each candidate page at full resolution. Thumbnails are for triage only; never transcribe from one. Scan for the name, its patronymic or farm-name variants, and the event year. Read the handwriting directly for historic scripts.
@@ -78,6 +84,28 @@ A complete image citation names all of:
 - The saved crop path
 
 In `Research_Log.md`, log the collection, the image range checked, the entry found or the negative result, and the crop path. Log negative ranges explicitly so the next pass does not re-read them.
+
+#### Keep a page-by-page log
+
+For more than a handful of pages, let the scan log find the gaps. Set `AUTORESEARCH_VAULT` first. Name the volume and set the range you intend to read:
+
+```bash
+python3 scripts/scan_log.py --unit "Mill parish, births 1872" --plan 1 40
+```
+
+Log each page as you finish it, before you open the next:
+
+```bash
+python3 scripts/scan_log.py --unit "Mill parish, births 1872" --image 3 --status read --note "no match"
+```
+
+Pages seen only on a contact sheet are `triaged`, not `read`, and you can log a range of them with `--images 5 20`. To resume, or to check a volume before you write "no entry found":
+
+```bash
+python3 scripts/scan_log.py --unit "Mill parish, births 1872" --show --require-complete
+```
+
+It lists every page that is unread, blurred, blocked or never logged. If any remain, say "not found in images 1 to 31", not "not in the register". Add `--file` with the saved image and the log refuses a page that is really an error message.
 
 ## Discipline
 

@@ -15,6 +15,7 @@ Prompt: [13 Image Archive Deep Dive](../prompts/13-image-archive-deep-dive.md)
 - A confident transcription of a faint or illegible scan with no `[unclear]` marks.
 - A citation that names the collection but not the page or image, so the record cannot be re-found.
 - A crop that clips the parent, spouse, or witness line, or a full-page screenshot standing in for a row crop.
+- A "not found" that covers pages seen only as thumbnails, or pages that never downloaded properly.
 - An event recorded from an index entry without opening the linked image.
 - A burial, birth, or marriage attributed to a neighboring page rather than the page actually read.
 - Any crop or search touching a living or possibly living person.

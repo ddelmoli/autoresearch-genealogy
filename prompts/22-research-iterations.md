@@ -352,6 +352,11 @@ whichever lanes were drawn:
      can come from prose that only mentions a closed route, or from access that has
      since opened. When that is so, append a `**Gate:** free` line with its reason
      through question_store.py --append. Do not swap in one that truly needs me.
+     When the source is a run of register images, log every page as you read it:
+       python3 scripts/scan_log.py --unit "<volume>" --plan <first> <last>
+       python3 scripts/scan_log.py --unit "<volume>" --image <n> --status read --note "..."
+     and check saved pages with scripts/artifact_check.py. Close a question on a
+     negative only when `scan_log.py --unit "<volume>" --show --require-complete` passes.
      Once no readable unread source is left, prefer questions whose block records an
      image as illegible, uncertain or read only in part, and read that image again at
      full detail. Record a new reading beside the old one with its confidence; do not

@@ -27,8 +27,8 @@ Country and region-specific guides for accessing genealogical records. Each guid
 | [hungary.md](hungary.md) | Hungary (historic) | FamilySearch, Matricula, Arcanum |
 | [norway.md](norway.md) | Norway | Digitalarkivet, nb.no, FamilySearch |
 | [sweden.md](sweden.md) | Sweden | Arkiv Digital, SVAR, Riksarkivet |
-| [poland.md](poland.md) | Poland, Belarus | Geneteka, Szukaj w Archiwach |
-| [russia-ukraine.md](russia-ukraine.md) | Russia, Ukraine | FamilySearch, JewishGen, state archives |
+| [poland.md](poland.md) | Poland, Belarus | Geneteka, Szukaj w Archiwach, Zhnivo |
+| [russia-ukraine.md](russia-ukraine.md) | Russia, Ukraine | FamilySearch, JewishGen, Duck Inspector, state archives |
 
 ### Americas
 

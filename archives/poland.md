@@ -24,6 +24,8 @@ Polish genealogical records are extensive but access varies significantly by reg
 - Search by surname across all voivodeships first to see where the name concentrates
 - For common surnames (Nowak, Kowal), filter by specific parish or voivodeship
 - Cross-reference both spouses' surnames to narrow results
+- A result is an index entry, not the record. Many entries link to the scan, on Skanoteka, Metryki, Szukaj w Archiwach or FamilySearch. The link usually opens the whole register, so find the page by year and act number
+- Read the remarks as well as the main columns. Indexers put details there that have no column of their own
 
 ### Szukaj w Archiwach (Search in Archives)
 - **URL**: https://www.szukajwarchiwach.gov.pl/
@@ -90,6 +92,30 @@ Poland was partitioned among Russia, Prussia, and Austria from 1795 to 1918. Rec
 ## Belarusian Connection
 
 If your family came from the eastern borderlands (Kresy), records may be in Belarusian, Lithuanian, or Ukrainian archives. The Brest Region of Belarus has its own genealogical resources (separate from the Polish databases listed above).
+
+### SODDNAF (Belarusian State Archives Catalog)
+- **URL**: https://sodd.by/
+- **Coverage**: Official catalog of the Belarusian state archives: six republican and 25 regional archives, described by record group, inventory, file and document.
+- **Cost**: Not confirmed. The site has a login and a price list.
+- **Searchable**: Quick search on any word or part of a word, in Russian. Its help page does not say whether people's names or scans are covered.
+- **AI accessibility**: AI-readable (in Russian)
+- **Use**: Finding out which archive holds a town's records, and the call number to request. (Checked 2026-12-22)
+
+### Zhnivo Family Database
+- **URL**: https://db.zhnivo.com/by/belarus-genealogical-databases/
+- **Coverage**: About 15 million entries for Belarusian lands, from metric books, census lists, memorial books, refugee and military lists, and newspapers. Read by machine from archive scans and checked by volunteers.
+- **Cost**: The search form opens without a login, and no fee is shown on it
+- **Searchable**: By surname, given name, patronymic and place. Enter names in Russian. Use `|` between spellings and `*` for any ending.
+- **AI accessibility**: Browser-only. The site forbids automated bulk downloads, in whole or in part, without its consent.
+- **Use**: The nearest thing to a Geneteka for Belarus. An entry is a machine reading, so open the source document it links to. (Checked 2026-12-22)
+
+### hryc.by
+- **URL**: https://hryc.by/
+- **Coverage**: Text search across machine-read archive files, newspapers, provincial gazettes and memorial books.
+- **Cost**: Mixed. Some searching is free; more filters and features need a paid plan.
+- **Searchable**: By any words on a page, not by person. Put a name in quotation marks to keep the words together. Very short words return noise.
+- **AI accessibility**: Browser-only (in Russian). The site limits searches made by AI agents and other automation.
+- **Use**: A name and a village on the same page may belong to different people. Read the page itself. (Checked 2026-12-22)
 
 ## Search Strategy
 

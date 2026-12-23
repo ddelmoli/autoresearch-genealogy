@@ -172,7 +172,7 @@ Sephardic and Mizrachi Jewish ancestry is harder to detect genetically because t
 3. **Search JewishGen databases** for that town: vital records indexes, Yizkor Book entries, family trees.
 4. **Search Yad Vashem** for Holocaust-era records: Pages of Testimony, transport lists, community documentation.
 5. **Search ITS/Arolsen Archives** for camp records, DP records, and tracing files.
-6. **Check FamilySearch** for digitized metric books from the relevant archive.
+6. **Check FamilySearch** for digitized metric books from the relevant archive. For a Ukrainian town, the [Metric Book Catalog and Duck Inspector](russia-ukraine.md#duck-inspector-ukraine) show which books survive and whether scans are listed. For a Belarusian town, start with [the Belarus section of the Poland guide](poland.md#belarusian-connection).
 7. **Search JOWBR** for cemetery records in both the origin country and the destination country.
 8. **Search YIVO and landsmanshaftn records** for immigrant community documentation.
 9. **DNA matching** for connecting to unknown relatives, particularly valuable when paper records are destroyed.
