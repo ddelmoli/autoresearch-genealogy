@@ -238,6 +238,45 @@ movement honestly.
      only if a step could cause serious harm I do not know about, such as
      losing vault data or exposing a living person.
 
+3b. REVIEW NEW LINKS AND RAISED GRADES, before the work is recorded or committed
+   (operator, 24 DEC 2026). Owed whenever work in this sitting, slices included,
+     - wired a new `parents` edge,
+     - dropped the `?` from a `parents` edge, or
+     - raised an `evidence_tier`, or set one for the first time above speculative.
+   List them from the meta lines that changed, not from memory:
+     git -C [VAULT_PATH] diff HEAD -- 'Family_Tree*.md' | grep -E '^[-+]- meta:'
+   ! A dropped parent `?` ALSO needs its passing blind reading (`edge_reading.py`,
+   CLAUDE.method.md). This review does not replace it: a subagent here knows the
+   family names. The reading says what the image states; this review asks whether
+   it is the right person and whether anything disagrees.
+   Nothing on that list means nothing to review. Otherwise give the whole batch to
+   ONE FRESH SUBAGENT that took no part in the research. Its job is to DISPROVE each
+   item, not to agree with it. Give it the entries and the record texts,
+   transcriptions and images you worked from, and ask, for each item:
+     - THE LINK: quote the words that state it, and name the record. If no record
+       states it, say so and say what the link rests on instead.
+     - THE RIGHT PERSON: do age, place, spouse and other children fit in every
+       record cited, or could a namesake explain one of them?
+     - INDEPENDENCE: do sources that agree rest on one another? Trees that copy
+       each other, or a book and the tree built from it, count once.
+     - CONFLICT: does any record given disagree, and does the entry say so?
+     - THE GRADE: does the evidence meet reference/confidence-tiers.md?
+     - NOT OPENED: list each source it could not read. Not opened is not a fail,
+       and it is not a pass.
+   It edits nothing and does no new research. Living and unknown people are left
+   out of the batch.
+   Check each objection against the record yourself; an objection is a thing to
+   check, not an order. One round only. Then settle every item:
+     holds up          -> keep it. A newly wired edge still keeps its `?`: this
+                          review never removes one.
+     not stated by a   -> a dropped `?` goes back, a raised tier goes back, and the
+     record               entry says what the link rests on.
+     contradicted, or  -> do not commit the new link or grade. Record the conflict
+     a namesake           on the entry and open an Open_Questions entry naming what
+                          would settle it.
+   Put one line per item in the session log. If no subagent can be run, log the
+   items as NOT REVIEWED and carry on.
+
 4. RECORD THE ITERATION, before starting the next one:
      python3 scripts/session_plan.py --record --lane <LANE WORKED> \
        --outcome hit|miss --session <SESSION NUMBER> --note "<one line: what moved>"
@@ -488,6 +527,9 @@ the vault's `session_plan_snapshots.json`.
     scoring a legitimate hit inflates EXPAND's backlog. The lanes are a small
     economy, not independent arms; record the outcome on what the lane DISPOSED OF,
     and let the frontier count move.
+- **A new parent link, a dropped `?` or a raised tier is reviewed before it is
+  committed** (step 3b). The reviewer is fresh, tries to disprove it, and edits
+  nothing. Passing the review is not a source and never removes a `?`.
 - **Read the entry before stripping a `?`** — FS-GAP, SCHOLARLY HEDGE and
   PRIVACY are all legitimate survivals, and only the remainder is actionable.
 - **Outward mutations are queued, never performed.** FS attaches, merges, edits
@@ -537,7 +579,9 @@ says so when it caps).
    needing sources, since it is the per-PERSON unit this loop repeats.
 3. Apply the standing rules throughout; queue outward mutations instead of
    performing them.
-4. Record the iteration with `session_plan.py --record`, hit only at target.
+4. Have a fresh reviewer try to disprove each new parent link, dropped `?` and
+   raised tier (step 3b), settle its objections, then record the iteration with
+   `session_plan.py --record`, hit only at target.
 5. Commit the iteration's work, then repeat from 1 until `Iterations` is reached
    or the sitting stops (and say which).
 6. Once per sitting: run the profile-review slice, sized to what you will poll.

@@ -11,6 +11,7 @@ Phase 2 of 4, and the only loop in a session. One iteration = draw a lane, work 
 - Work follows the plan's ranking top-down and dispatches to the owning prompt for the work type (18 for VERIFY edges, 19 for a harvest, 01 for expansion).
 - Every iteration is recorded with `session_plan.py --record` before the next draw, for the lane actually WORKED, hit only when the lane target was met or the lane ran dry.
 - New edges carry `?`; a `?` is stripped only after the entry was read, and FS-GAP / SCHOLARLY HEDGE / PRIVACY survivals are left with their reason recorded.
+- Every new parent link, dropped `?` and raised tier went to a fresh reviewer first, and the log has one line per item saying what the record states and how it was settled.
 - Outward FS mutations are queued with their evidence, never performed.
 - The profile-review slice runs once for the sitting, sized to what was actually polled.
 - Commits land one logical unit at a time with gates green, and the session log accrues as findings land.
@@ -22,6 +23,8 @@ Phase 2 of 4, and the only loop in a session. One iteration = draw a lane, work 
 - The lane target read as rows skimmed rather than people moved (EXPAND that walks twenty rows and adds nobody).
 - SILENT rising after EXPAND treated as a failure; it is the expected shape.
 - A `?` stripped off the same FS panel that produced the edge, or stripped mechanically across a batch.
+- A link review that only agrees, quotes no record, or does not list what it could not open.
+- A `?` dropped because the reviewer raised no objection; the review is not a source.
 - Research_Log row or Handoff close block written here (those belong to phase 4).
 - A rotation slice drawn far larger than what was polled, with the remainder unnamed.
 - Living or unknown people web-searched; an FS write performed rather than queued.

@@ -179,6 +179,22 @@ python3 scripts/bio_slice.py --heartbeat                      # BIO_COMPLETE + w
 - The close command FAILS if the slice was not drawn or not recorded, and warns when
   nothing was written.
 
+## The link review (before recording or committing, since 24 DEC 2026)
+
+Whenever the work wired a new `parents` edge, dropped the `?` from one, or raised an
+`evidence_tier`, one **fresh subagent tries to disprove the batch** before it is recorded
+or committed. The biography check asks whether a life matches its sources; this asks
+whether the person belongs in the tree at all, since everyone above a wrong link is wrong
+with it. The questions to give it and what to do with each answer are prompt 22 step 3b.
+
+- It quotes the words that state each link, or says that no record does.
+- It edits nothing, and you check each objection against the record yourself.
+- Passing the review never removes a `?` (a parent `?` needs a blind reading,
+  `edge_reading.py`, which this does not replace); failing it puts back a dropped `?` or a raised tier.
+
+To see which unproven steps matter most, run `python3 scripts/weakest_link_report.py`
+(read-only): it ranks weak people and `?` parent links by how many ancestors each holds back.
+
 ## Recording work
 
 - **Research_Log session index**: `python3 scripts/log_session.py`, never the Edit
