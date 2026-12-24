@@ -322,7 +322,7 @@ OFFLINE_ROUTES: tuple = ()
 def direct_ancestor_ids(vault):
     """Vault ids reachable from the Gen 1 anchor set by walking PARENT edges upward.
 
-    `?` edges are INCLUDED (operator, 18 SEP 2026): a `?` means "not yet FS-confirmed",
+    `?` edges are INCLUDED (operator, 18 SEP 2026): a `?` means "not yet confirmed",
     not "doubted", and every hand-authored edge carries one, so a confirmed-only walk
     would reclassify most book-derived deep lines as collateral. The anchors
     themselves are in the set. An anchor-less vault returns an empty set, which makes
@@ -694,6 +694,17 @@ def lane_verify(vault, include_adjudicated=False):
                                    f"both ends carry a live FS PID, so a contributor may have "
                                    f"linked them since. Cheap: reload the family panel. If still "
                                    f"unlinked, leave the `?` and the adjudication as they are."})
+                if "tree-only" in whys and adj and not any(r["id"] == p.get("id")
+                                                           for r in revisits):
+                    # Settled for now, but the route is a record nobody has found yet, so it
+                    # comes back LAST, like fs-gap, spaced by the same offer cooldown.
+                    revisits.append({
+                        "id": p.get("id"), "name": p.get("name") or "?",
+                        "gen": p.get("gen"), "file": p.get("file") or "?",
+                        "_defect": "revisit",
+                        "why": "RE-CHECK a TREE-ONLY adjudication: FamilySearch agrees and no "
+                               "record image had been read. If one is now available, run "
+                               "scripts/edge_reading.py; if not, leave it as it is."})
         marked, settled, open_targets = [], 0, []
         for kind, ids in edge_re.findall(meta):
             # Count only `?` tokens whose TARGET id is not already adjudicated.
@@ -733,7 +744,8 @@ def lane_verify(vault, include_adjudicated=False):
             why = "unconfirmed edges: " + ", ".join(marked)
             if walkable:
                 why += f" — {len(walkable)} far end(s) carry a live FS PID: WALKABLE now." \
-                       " Read entry before stripping ? (FS-gap/hedge)"
+                       " Read entry before stripping ? (FS-gap/hedge). A PARENT `?`" \
+                       " also needs a blind reading (edge_reading.py)"
             else:
                 why += " — ! BLOCKED: no far end has a live FS PID, so no FS walk can" \
                        " clear this. Probe the far end's EXISTENCE first (via a relative's" \
@@ -2257,7 +2269,9 @@ def main(argv=None):
     ap.add_argument("--verified", type=int, metavar="N",
                     help="With --record --lane IMPROVE: how many of this draw's "
                          "dispositions were DEFECT rows settled (a `?` edge "
-                         "adjudicated, or a gate finding resolved/declared). "
+                         "adjudicated, a parent link given a completed blind "
+                         "reading whatever it found, or a gate finding "
+                         "resolved/declared). "
                          "Confirming a PID is live is NOT one of these.")
     ap.add_argument("--corroborated", type=int, metavar="N",
                     help="IMPROVE only: of this draw's disposals, how many were a "

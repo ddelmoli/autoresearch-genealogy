@@ -147,6 +147,8 @@ gate "header grammar (changed)"      1 'HEADER_GRAMMAR \(changed\): *[0-9]+' \
      python3 scripts/header_audit.py --changed-only
 gate "question register (changed)"   1 'QUESTION_AUDIT \(hard\): *[0-9]+' \
      python3 scripts/question_audit.py --changed-only
+gate "parent mark removed (changed)" 1 'EDGE_MARK \(changed\): *[0-9]+' \
+     python3 scripts/edge_mark_audit.py
 gate "entry attribution (changed)"   0 'ENTRY_ATTRIBUTION \(changed\): *[0-9]+' \
      python3 scripts/entry_attribution_audit.py --changed-only
 

@@ -13,7 +13,7 @@ so it works for both person models. What goes into the file:
          status.
   FAM    built from the edges: one family per distinct parent set named by a
          child's `parents`, plus one per `spouse` pair not already covered. A
-         parent edge still carrying `?` (not yet FS-confirmed) is exported with a
+         parent edge still carrying `?` (not yet confirmed) is exported with a
          NOTE saying so, never silently promoted. HUSB and WIFE are SLOTS, not
          sexes: GEDCOM 7 keeps the two tags for compatibility and reads no sex
          from them, but a file has no third slot, so an order must be picked.

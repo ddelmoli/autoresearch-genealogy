@@ -225,7 +225,9 @@ movement honestly.
    - Wire only source-backed relationships, and mark every new edge `?`.
    - ! Read the entry before stripping a `?`. It survives legitimately as an
      FS-GAP, a SCHOLARLY HEDGE, or PRIVACY, and a mechanical pass deletes
-     documented caveats.
+     documented caveats. A PARENT `?` also needs a blind reading of a record image
+     (`scripts/edge_reading.py`, prompt 18): FamilySearch agreeing does not remove it.
+     A completed reading is one `--verified` disposition whatever it found.
    - Never web-search a person whose life_status is living or unknown.
    - CREATE and every other outward mutation (FS attach, merge, edit) is
      OPERATOR-GATED: do not perform it. QUEUE it, with its evidence, for the

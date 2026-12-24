@@ -29,6 +29,7 @@ says which, and why. Read it before treating a count as damage.
 | Entry ownership | `entry_boundary_audit.py` (ENTRY_MISATTRIBUTION) |
 | Header/field date agreement | `prose_audit.py` (DATE_DRIFT) |
 | Header grammar on changed lines | `header_audit.py --changed-only` |
+| Parent link unmarked without a blind reading | `edge_mark_audit.py` (MARK_REMOVED, NEW_UNMARKED, LOG_REWRITTEN) |
 
 ## Advisory gates
 

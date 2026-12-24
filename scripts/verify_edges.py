@@ -9,6 +9,13 @@ operator-gated FamilySearch family-page walk:
   * ADD a brand-new verified edge for a GEDCOM-ABSENT person (no seed existed),
   * REMOVE a seeded `?`-edge the FS walk CONTRADICTS (stale GEDCOM correction),
 
+⛔ A PARENT LINK NEEDS A BLIND READING (operator, 24 DEC 2026). FamilySearch agreeing is
+one tree agreeing with another, so a confirmed parent loses its `?` only when
+`edge_reading.passes()` finds a passing reading of a record image. Without one the `?`
+stays (a new parent is added WITH a `?`) and the link is listed as WITHHELD; the rest of
+the spec still applies. A link judged a scholarly `hedge` keeps its `?` whatever was read.
+Spouse links still follow the FamilySearch walk, and unmarked links are left alone.
+
 all keyed on the vault `id` (NEVER a name / date / external PID — CLAUDE.local
 invariant). Idempotent: re-running the same spec yields byte-identical output.
 
@@ -22,7 +29,7 @@ INPUT — a JSON spec mapping vault id -> confirmed edges (from the FS walk):
 
 Semantics, per person, per key:
   * `parents` / `spouse`  = the FS-CONFIRMED ids. Each is written VERIFIED (bare,
-    no `?`). If the id was already a seeded `?`-edge, the `?` is dropped; if it
+    no `?`), except a parent with no passing blind reading (above). If the id was already a seeded `?`-edge, the `?` is dropped; if it
     was absent, it is added (GEDCOM-absent fill). Providing the key does NOT
     auto-delete other seeded `?`-edges on that person — unconfirmed seed edges
     are LEFT `?` and REPORTED as residual (so an FS-vs-GEDCOM disagreement is
@@ -46,7 +53,9 @@ from collections import defaultdict
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+import edge_reading
 import gen_person_index as G
+import person_store
 import vault_config
 VAULT = vault_config.resolve_vault_optional()  # None => no vault; main() re-raises
 VAULT_ID_RE = re.compile(r"P-[0-9A-TV-Z?]+")   # P- + Crockford base32, optional ? suffix
@@ -69,7 +78,25 @@ def render_edge(cur):
     return "'[" + ", ".join(parts) + "]'"
 
 
-def new_edge_value(existing, confirm_ids, remove_ids):
+def withhold(line, child, confirm_ids, readings):
+    """{parent id: why} for confirmed parents that must keep, or be given, a `?`."""
+    meta = G.parse_meta(line)
+    cur = parse_edge(meta.get("parents"))
+    judged = set(parse_edge(meta.get("adjudicated")))
+    hedged = judged if "hedge" in person_store.adjudicated_why_values(line) else set()
+    out = {}
+    for pid in confirm_ids:
+        if cur.get(pid):
+            continue                        # already unmarked: this rule is for new removals
+        ok, why = edge_reading.passes(readings, child, pid)
+        if pid in hedged:
+            out[pid] = "judged a scholarly hedge"
+        elif not ok:
+            out[pid] = why
+    return out
+
+
+def new_edge_value(existing, confirm_ids, remove_ids, withheld=()):
     """Merge a confirmed/removed edge into an existing value. Returns (value, residual):
     value = new edge string or None (key should be deleted); residual = sorted
     list of ids LEFT unverified (seeded `?` not in confirm/remove) — surfaced
@@ -78,7 +105,7 @@ def new_edge_value(existing, confirm_ids, remove_ids):
     for rid in remove_ids:
         cur.pop(rid, None)
     for cid in confirm_ids:
-        cur[cid] = True
+        cur[cid] = cid not in withheld
     residual = sorted(i for i, v in cur.items() if not v)
     return render_edge(cur), residual
 
@@ -142,6 +169,12 @@ def main():
 
     touched_ids = set(p_confirm) | set(p_remove) | set(s_confirm) | set(s_remove)
 
+    try:
+        readings = edge_reading.load(VAULT)
+    except edge_reading.EdgeReadingError as exc:
+        print(f"verify_edges: {exc}", file=sys.stderr)
+        return 2
+    withheld = []
     changes, residuals, files_touched = [], [], defaultdict(int)
     seen_ids = set()
     for path in sorted(glob.glob(os.path.join(VAULT, "Family_Tree*.md"))):
@@ -156,8 +189,13 @@ def main():
             seen_ids.add(cid)
             newl = line
             if cid in p_confirm or cid in p_remove:
+                held = withhold(newl, cid, p_confirm.get(cid, set()), readings)
+                withheld += [(id2name.get(cid, "?"), cid, pid, why)
+                             for pid, why in sorted(held.items())]
                 val, resid = new_edge_value(G.parse_meta(newl).get("parents"),
-                                            p_confirm.get(cid, set()), p_remove.get(cid, set()))
+                                            p_confirm.get(cid, set()), p_remove.get(cid, set()),
+                                            held)
+                resid = [i for i in resid if i not in held]
                 newl = splice(newl, "parents", val)
                 if resid:
                     residuals.append((id2name.get(cid, "?"), cid, "parents", resid))
@@ -191,6 +229,13 @@ def main():
     for fn, name, cid, l in changes:
         print(f"    [{fn.replace('Family_Tree_','').replace('.md','')}] {name} ({cid})")
         print(f"      {l}")
+    if withheld:
+        print(f"\n  --- WITHHELD: {len(withheld)} parent link(s) keep a `?` "
+              "(FamilySearch agreeing is not a record) ---")
+        for name, cid, pid, why in withheld:
+            print(f"    {name} ({cid}) -> {id2name.get(pid, '?')} ({pid}): {why}")
+        print("    Next: scripts/edge_reading.py --prepare, or adjudicate the link `tree-only` "
+              "when no readable image is known.")
     if residuals:
         print("\n  --- RESIDUAL `?` edges (seeded, NOT confirmed by this spec — eyeball for FS disagreement) ---")
         for name, cid, key, resid in residuals:

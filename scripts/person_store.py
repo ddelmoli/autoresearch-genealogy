@@ -497,6 +497,9 @@ BANKED_HOSTS = ("fs", "wt", "anc")
 #
 #   no-second-parent   an ANCESTRY statement. One named parent is the whole truth
 #                      of the case: a record or named authority says so.
+#   tree-only          an EDGE reason (operator, 24 DEC 2026): FamilySearch shows the
+#                      same parent, and no readable record image naming them is known.
+#                      A tree agreeing is not a record, so the `?` stays.
 #   unnamed-in-record  a SOURCE statement. The second parent demonstrably EXISTED
 #                      and is unnamed in every record consulted. Nothing further can
 #                      be read, so the row is not a research to-do — but the absence
@@ -511,7 +514,7 @@ BANKED_HOSTS = ("fs", "wt", "anc")
 # meant, and the terminus/stop distinction the frontier rules are built on is what
 # gets lost. Use `declares_parent_absence()` when you mean "retired from the
 # worklist"; test the token itself only when you mean the ancestry claim.
-ADJUDICATED_WHY = ("fs-gap", "hedge", "contradicted", "privacy",
+ADJUDICATED_WHY = ("fs-gap", "tree-only", "hedge", "contradicted", "privacy",
                    "no-second-parent", "unnamed-in-record")
 
 #: The subset of `ADJUDICATED_WHY` that retires a HALF_WIRED_PARENT row. Kept as a

@@ -5,6 +5,7 @@ Prompt: [18 Edge Verification](../prompts/18-edge-verification.md)
 ## Good Output
 
 - Each resolved edge says which surface confirmed it, and on what date.
+- Each cleared PARENT edge has a passing case in `edge_readings.jsonl`, committed with it.
 - Edges that cannot be confirmed keep their `?` and gain a written reason.
 - The unverified count falls toward a stated floor, not toward zero.
 - CONTRADICTED edges are raised as questions, not corrected in place.
@@ -21,6 +22,7 @@ Prompt: [18 Edge Verification](../prompts/18-edge-verification.md)
 ## Verify Manually
 
 - Pick two cleared edges and confirm the cited surface actually shows the relationship.
+- Open the image behind one cleared parent edge and read the name yourself, starting with the hardest handwriting.
 - Pick one surviving `?` and confirm its reason is specific, not "unverified".
 - Confirm no edge was cleared on a name-and-approximate-date match alone.
 - Use [Verify An AI Finding](../checklists/verify-an-ai-finding.md).
