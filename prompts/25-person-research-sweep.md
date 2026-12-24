@@ -62,9 +62,14 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
         (c), bibliographic. On deep British rows this class is the MAJORITY of
         what FS attaches). Full rule in `19-fs-source-harvest` step 3.
       - **Research Help**: unattached record hints, possible duplicates, data
-        problems, and prior not-a-match decisions. It does NOT render under
-        automation (the driven tab is backgrounded), so fetch the four
-        `/service/tree/tree-data/...` endpoints instead.
+        problems, and prior not-a-match decisions. Read the card on the open,
+        visible person page. A background tab leaves it empty with no error, so
+        if it does not appear, log the hints as NOT READ and ask me to look;
+        never write "no hints".
+      - ⛔ READ FAMILYSEARCH ON ITS OWN PAGES, ONE AT A TIME (ruling 22 DEC 2026):
+        no scripted requests to `/service/...` addresses, no tile grids, no
+        batches of profiles. If a page is refused, stop and mark the row blocked.
+        A refused page is never a negative.
       - **The discussions / collaboration tab and any attached notes.** Other
         researchers argue identity there, and that argument is often the only
         place a conflation is named.

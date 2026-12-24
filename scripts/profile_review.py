@@ -57,9 +57,9 @@ NO NETWORK. Everything here — the census, the allocation, the state, the heart
 the worklist this prints. FS costs ONE RENDERED PAGE VISIT PER PERSON (its
 internal JSON API 404s and /tree/person/sources/{PID} is a ~13 KB SPA shell with
 no count in it), which is why the cadence is a small slice and not the whole
-vault. Since 30 JUL 2026 a poll also reads the Research Help endpoints (record
-hints / duplicates / data problems / not-a-match), so it costs more per person
-and is worth more per person.
+vault. A poll also reads the Research Help card (record hints / duplicates / data
+problems / not-a-match) on the visible page. Profiles are opened ONE AT A TIME and no
+scripted request is made to FamilySearch (operator ruling 22 DEC 2026).
 """
 from __future__ import annotations
 

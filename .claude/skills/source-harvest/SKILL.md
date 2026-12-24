@@ -58,12 +58,16 @@ locator form alone cannot tell a register leaf from a book page.
 
 ## The FamilySearch leg
 
-Read attached sources in bulk with `scripts/fs_sources_reader.js` (paste into a
-Chrome `javascript_tool` call, `await fsSources([PIDs])`, read with `get_page_text`),
-then screen its title list with `python3 scripts/harvest_sources.py --screen-titles`.
-Never batch-read the Sources tab in an iframe: it does not render there and reads as
-empty. `prompts/19-fs-source-harvest.md` is the home for the mechanics: the Detail View
-requirement, the Research Help endpoints (which never render under automation), the
+**Read FamilySearch on its own pages, one at a time** (operator ruling 22 DEC 2026): no
+scripted requests to `/service/...` addresses, no tile grids, no batches of profiles. If
+a page is refused, stop and mark the row blocked; a refused page is never a negative.
+Open one person's Sources tab in the visible tab, switch Detail View on, compare the rows
+you read with the page's own `Sources (N)` count, then screen the collection titles with
+`python3 scripts/harvest_sources.py --screen-titles`. Never read the tab in an iframe or a
+background tab: it does not render there and reads as empty. The batch reader
+`scripts/fs_sources_reader.js` is retired for live use.
+`prompts/19-fs-source-harvest.md` is the home for the mechanics: the Detail View
+requirement, the Research Help card (log it NOT READ if it does not appear), the
 Recipe-S loop, the `harvest_sources.py` CLI, and per-region yield calibration.
 
 Two constraints that are policy, not procedure:

@@ -2653,8 +2653,8 @@ def main():
     parser.add_argument("--screen-titles", action="store_true",
                         help="Read collection/source titles from stdin, one per line, and print "
                              "which rule-8 policy screens each trips (book, memorial, reference, "
-                             "obituary, analysis artifact). Feed it the title list that "
-                             "scripts/fs_sources_reader.js prints.")
+                             "obituary, analysis artifact). Feed it the titles "
+                             "captured from each person's Sources tab.")
     parser.add_argument("--heartbeat", action="store_true",
                         help="Print a one-line coverage + cadence status for the SessionStart audit suite (reads .maintenance.json `harvest`).")
     args = parser.parse_args()

@@ -21,7 +21,8 @@ fetch them itself. It is the vault-side half of a two-step flow:
        python3 scripts/liveness_sweep.py --emit --confidence S --out /tmp/targets.json
      (filters: --confidence S/M/Sp/U, --region Italian/Colonial/..., --gen-range 3-5, --limit N)
 
-  2. Claude-in-Chrome navigates each PID's /tree/person/details/<PID> and records
+  2. In Claude in Chrome, open each PID's /tree/person/details/<PID> ONE AT A TIME (no
+     batches, operator ruling 22 DEC 2026, so keep the list short with --limit) and record
      document.title, producing an "observed" JSON: { "<PID>": "<title string>", ... }
 
   3. CHECK the observed titles against the vault expectations:

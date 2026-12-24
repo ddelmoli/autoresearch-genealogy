@@ -68,7 +68,7 @@ do NOT perform any FamilySearch write.
 4. QUEUE THE FS WRITE-BACKS, ON THE ENTRIES. Every outward mutation this sitting
    surfaced and did not perform, because outward mutations are operator-gated.
    Sources to sweep: the iteration notes, the entries you touched, FS record
-   hints and data-problem endpoints you read, and any duplicate or conflation
+   hints and data problems you read, and any duplicate or conflation
    you found. Typical items: attach an unattached record hint; merge a confirmed
    duplicate (or record a not-a-match); create a person FS does not hold; correct
    a relationship, date or name FS has wrong; a vault edge FS could confirm.

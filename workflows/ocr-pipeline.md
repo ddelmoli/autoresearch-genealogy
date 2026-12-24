@@ -85,7 +85,6 @@ file path/to/dir/*.jpg | grep -v "JPEG image data"
 
 **Size sanity** (complement to magic-byte check). For known image sources, a too-small file is almost always a failed download:
 - Antenati IIIF at `full/1723,/0/default.jpg` → expect 150-300 KB per page
-- FamilySearch DeepZoom tile downloads → expect 100-500 KB per page
 - A file under ~10 KB labeled `.jpg` is almost always an error page or partial body
 
 Apply this step to every batch download before moving on to Stage 3.

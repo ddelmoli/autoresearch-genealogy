@@ -1,5 +1,12 @@
 // fs_sources_reader.js — batch reader for FamilySearch attached sources (Recipe-S).
 //
+// RETIRED FOR LIVE USE (operator ruling 22 DEC 2026). DO NOT PASTE THIS INTO FAMILYSEARCH.
+// It reads many profiles through scripted requests to /service/... addresses. FamilySearch
+// refused such requests and cited its general use license. Read the Sources tab on its own
+// page, one person at a time: prompts/19-fs-source-harvest.md step 2. Kept for its report
+// format, which test_fs_sources_reader.py covers, and in case FamilySearch gives permission.
+// What follows describes how it worked.
+//
 // Paste this file's contents into a Claude in Chrome `javascript_tool` call on ANY
 // familysearch.org page in the operator's signed-in tab, then call:
 //

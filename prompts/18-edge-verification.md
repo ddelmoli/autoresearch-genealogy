@@ -44,7 +44,7 @@ A WebSearch/WebFetch-only run cannot read the SPA family pages and so cannot ver
 - **Vault writes are autonomous only for CONFIRMED edges** (dropping the `?` via `verify_edges.py`), under the pre-commit hook. Removing or rewriting an edge requires the operator decision from a resolved Open_Question.
 - **Privacy gate**: skip any node whose meta is `life_status: living` or `life_status: unknown` — do not walk or verify their edges. Their `?` stays and counts toward the floor.
 - **Held-out conflations stay held out**: do not touch edges flagged `dup` or otherwise marked as a known pending merge; leave their `?`.
-- **Batch budget**: walk up to **~9 nodes per browser batch** (operator-gated FS reads; pace them). Cluster the worklist by family/file (reuse `buildout.py worklist`) so a single FS-walk of a parent couple confirms several children's edges at once.
+- **Batch budget**: work a set of **up to ~9 nodes**, opening their FamilySearch pages **one at a time** (never as one browser batch; ruling 22 DEC 2026). If a page is refused, stop and leave the remaining edges untouched. Cluster the worklist by family/file (reuse `buildout.py worklist`) so a single FS-walk of a parent couple confirms several children's edges at once.
 - **Structural gates after every applied batch**: `build_edges.py --validate` structural violations must stay **0** (dangling + self + reciprocity); `gen_person_index.py --integrity` HARD must stay **0**. Confirm the apply is a **meta-only diff** before committing.
 - **Vault is the default source of truth**; FS is the external cross-check. The prompt confirms/queues, it does not adopt FS edges into the vault wholesale (that would re-introduce the drift the Phase-2 design avoids). FS-only edges the vault lacks are reported, not auto-added.
 
@@ -54,7 +54,7 @@ A WebSearch/WebFetch-only run cannot read the SPA family pages and so cannot ver
 
 1. **Baseline**: compute the Verify count + a per-file and per-floor-category breakdown (confirmable vs FS-GAP vs contradiction-pending vs living vs held-out). Record in `vault/logs/YYYY-MM-DD-edge-verification.md`.
 2. **Select a batch**: pick ~9 deceased, non-held-out nodes carrying `?` edges, clustered by family/file (`python3 scripts/buildout.py worklist` gives per-file sets; prefer walking parent couples to confirm children in bulk).
-3. **Walk**: for each node, navigate `/tree/person/family/{PID}` and run the `buildout.py extractor` JS (poll-for-PIDs, ~9/batch). Capture parents/spouse/children PIDs.
+3. **Walk**: for each node, navigate `/tree/person/family/{PID}` and run the `buildout.py extractor` JS (poll-for-PIDs) on that open page before going to the next. Capture parents/spouse/children PIDs.
 4. **Translate + classify**: map FS PIDs → vault ids (the `gen_person_index.parse_narrative` fs→id map). For each vault `?` edge on the node:
    - **CONFIRMED** — FS shows the same parent couple / spouse → mark for `?`-drop.
    - **CONTRADICTED** — FS shows a *different* relative → write the Open_Question, flag for operator gate, leave the edge untouched.
