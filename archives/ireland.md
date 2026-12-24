@@ -28,6 +28,16 @@ Irish genealogical research is uniquely difficult. The 1922 Four Courts fire des
 - **Searchable**: Yes (by name, townland, county)
 - **AI accessibility**: AI-searchable. Both index and original images available.
 
+- **Newer search page**: https://nationalarchives.ie/collections/search-the-census/ covers 1901 and 1911, with links to the 1926 and pre-1901 searches (Checked 2026-12-24)
+- **Unchecked**: A first name search may match exactly, so "Mary" can miss "Mary Ann". Search the surname with a place or age and read down the list.
+
+### Census 1926
+- **URL**: https://nationalarchives.ie/collections/search-the-1926-census/
+- **Coverage**: The **26 counties** of the Irish Free State, over 700,000 household returns. Released 18 April 2026. (Checked 2026-12-24: https://www.gov.ie/en/department-of-culture-communications-and-sport/press-releases/national-archives-publishes-records-of-the-1926-census/)
+- **Not covered**: Antrim, Armagh, Down, Fermanagh, Londonderry and Tyrone. An empty result for a family there says nothing.
+- **Cost**: Free (Checked 2026-12-24)
+- **Searchable**: Yes
+
 ### National Library of Ireland Catholic Parish Registers
 - **URL**: https://registers.nli.ie/
 - **Coverage**: Microfilmed Catholic parish registers, mostly 1740s to 1880s. Baptisms, marriages, and some burials.
@@ -122,7 +132,7 @@ In rural Ireland, people were often distinguished by their townland rather than 
 
 ## Search Strategy
 
-1. Start with the 1901 and 1911 census at http://www.census.nationalarchives.ie/ to locate your ancestor's townland
+1. Start with the 1901 and 1911 census at http://www.census.nationalarchives.ie/ to locate your ancestor's townland, and the 1926 census if the family stayed in the 26 counties
 2. Search Griffith's Valuation for the same townland (1847 to 1864) to find the previous generation
 3. Identify the Catholic diocese for that townland, then search parish registers at https://registers.nli.ie/
 4. Check IrishGenealogy.ie for civil registration records (births, marriages, deaths from 1864+)

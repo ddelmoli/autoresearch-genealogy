@@ -20,6 +20,23 @@ Australian and New Zealand genealogical records benefit from strong digitization
 - **AI accessibility**: AI-searchable. Results are structured with snippets and metadata.
 - **Note**: One of the best free newspaper archives in the world. Invaluable for finding obituaries, birth/marriage/death notices, court reports, immigration arrivals, and local news mentions.
 
+- **Unchecked search tips**: Use one decade per search, because a second decade filter in the web address may cancel the first. A year filter may work only when its decade is set too. A long Family Notices page can run two notices together, so check where one ends.
+- **Unchecked**: Newspapers after about 1954 are often still in copyright. The search may list an article that cannot be shown. Note the paper, date and page, and ask a library.
+
+### GenealogySA
+- **URL**: https://www.genealogysa.org.au/resources/online-database-search
+- **Coverage**: South Australian birth registrations 1837 to 1928, marriages 1842 to 1951 and deaths 1842 to 1996, with newspaper notices and cemetery indexes (Checked 2026-12-24)
+- **Unchecked**: The free search shows matching rows but keeps some details for members.
+
+### Ryerson Index
+- **URL**: https://ryersonindex.org/search.php
+- **Coverage**: Unchecked: an index of Australian death and funeral notices.
+- **Unchecked**: A short first name may match inside longer ones, so "Ann" can also bring up "Hannah". The site was too busy to answer our test on 2026-12-24.
+
+### AIF Project (UNSW)
+- **URL**: https://aif.adfa.edu.au/
+- **Coverage**: Unchecked: people who served in the Australian Imperial Force in the First World War. The site was open on 2026-12-24.
+
 ### National Archives of Australia (NAA)
 - **URL**: https://www.naa.gov.au/
 - **Coverage**: Federal government records including immigration and passenger records, naturalization files, military service records (WWI and WWII), and security files. The RecordSearch database indexes millions of items.
@@ -43,7 +60,7 @@ Australian and New Zealand genealogical records benefit from strong digitization
 Each Australian state and territory has its own Births, Deaths, and Marriages registry. Historical indexes are increasingly available online:
 
 - **New South Wales**: https://www.bdm.nsw.gov.au/ (indexes from 1788)
-- **Victoria**: https://www.bdm.vic.gov.au/ (indexes from 1836)
+- **Victoria**: https://www.bdm.vic.gov.au/ (indexes from 1836). Unchecked: ending a first name with `*` may also find its short forms, such as Wm for William
 - **Queensland**: https://www.bdm.qld.gov.au/ (from 1829)
 - **South Australia**: https://www.sa.gov.au/topics/family-and-community/births-deaths-and-marriages
 - **Western Australia**: https://www.wa.gov.au/organisation/department-of-justice/births-deaths-and-marriages

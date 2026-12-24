@@ -30,6 +30,15 @@ Federal census records are the backbone of American genealogy research. Conducte
 - **Cost**: Free for on-site research
 - **AI accessibility**: Some digitized via FamilySearch/Ancestry
 
+### 1950 Census website (National Archives)
+- **URL**: https://1950census.archives.gov/search/
+- **Coverage**: Every 1950 population schedule, with its own name index and enumeration district maps
+- **Cost**: Free, no account (Checked 2026-12-24)
+- **Searchable**: By state, county or city, name, and enumeration district
+- **AI accessibility**: AI-searchable. One plain test search returned results (Checked 2026-12-24)
+- **Use**: A second index beside FamilySearch and Ancestry. The National Archives says its name index was read by machine and is not fully accurate, so a missing name proves little. If the name fails, find the enumeration district from the address and read the pages. (Checked 2026-12-24, site FAQ)
+- **Unchecked**: Large cities may be filed under a combined "City, County" name, apart from the rest of the county. Two names typed together may return pages that match either one.
+
 ## Census Content by Year
 
 | Year | Key Fields Added | Privacy Status |
@@ -60,6 +69,14 @@ If you know where your ancestor lived (city and approximate address), you can br
 
 ### Census Age Rounding
 People frequently rounded their ages on census forms. An age of "30" in 1900 does not necessarily mean birth year 1870. Cross-reference with vital records for exact dates.
+
+### 1950 Sample Lines
+Six people on each 1950 sheet fell on a line marked "Sample". They were asked more questions, and the answers are at the **bottom of the page**, away from the person's own line. An index entry may not show them, so open the page image.
+- **All six**: where they lived a year earlier, **the countries where their father and mother were born**, and schooling.
+- **Those aged 14 and over**: weeks worked and income in 1949, and for men, service in the First World War, the Second World War or at another time.
+- **The person on the last sample line, if 14 or over**: previous job, whether married more than once, years since the last marriage, widowhood, divorce or separation, and for women who had married, the number of children ever borne.
+
+(Checked 2026-12-24 against the National Archives list, https://1950census.archives.gov/howto/questions-asked.html)
 
 ### Boarders, Lodgers, and Servants
 Non-family members living in a household are listed in the census. These may include recently arrived immigrants staying with relatives, hired help, or elderly parents.

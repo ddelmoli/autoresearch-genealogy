@@ -89,6 +89,12 @@ AAD is a set of selected electronic datasets, not a complete service-record repo
 - **Cost**: Paid subscription (some free index access)
 - **AI accessibility**: Browser-only
 
+### VA Nationwide Gravesite Locator
+- **URL**: https://gravelocator.cem.va.gov/
+- **Coverage**: Veterans and family members in VA national cemeteries, state veterans cemeteries, and other military and Interior Department cemeteries. A veteran in a **private** cemetery appears only if the government supplied the marker. (Checked 2026-12-24: https://www.cem.va.gov/nationwide-gravesite-locator/)
+- **Limit**: Private cemetery graves with a marker supplied **before 1997** are left out, so an empty result there is not a negative. (Checked 2026-12-24, in VA descriptions quoted by a web search)
+- **Cost**: Free
+
 ### National Personnel Records Center (NPRC) / SF-180
 - **URL**: https://www.archives.gov/veterans/military-service-records
 - **Coverage**: Official Military Personnel Files, medical records, pension files

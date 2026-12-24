@@ -49,6 +49,7 @@ Locate a Find a Grave memorial for every deceased person in your family tree.
    b. `site:findagrave.com "[FULL NAME]" [LOCATION]`
    c. Try name variations: maiden name, married name, nickname, abbreviated first name
    d. If no results, try searching by cemetery name + surname only
+   e. Before logging a negative, repeat the search in Find a Grave's own form (search tips: `archives/usa-vital-records.md`)
 
 5. **When a memorial IS found**:
    - Verify: do name, dates, and location all match?

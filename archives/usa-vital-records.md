@@ -56,6 +56,18 @@ For records predating state registration, the county clerk or recorder of deeds 
 - **AI accessibility**: **Browser-only** (DORIS image viewer; WebFetch returns 503). Drive it in Chrome; operator downloads the certificate JPG/PDF, then read via the crop/Read pipeline.
 - **Why it matters**: these are the *actual certificate images*, which carry data the FamilySearch *index* omits — e.g. **mother's maiden name on a birth cert**, **the deceased's parents on a death cert**. This is the source that resolves NYC maiden-name disputes and breaks Gen-5 brick walls on NYC immigrant-family lines. Pair it with the FamilySearch index (which gives the certificate number to look up here).
 
+### Find a Grave search form
+- **URL**: https://www.findagrave.com/memorial/search
+- **Pick the cemetery location from the list the form offers.** Typing a place is not enough: the form has its own "Please select a valid location" message. (Checked 2026-12-24)
+- **Year choices** are exact, before, after, unknown, or within 1, 3, 5, 10 or 25 years. (Checked 2026-12-24)
+- **Maiden names and similar spellings are separate boxes.** Tick them before you log a negative. (Checked 2026-12-24)
+- **Unchecked**: A place typed into a web address may be ignored without a warning, which would make the results look wider or emptier than they are. Use the form.
+- **Unchecked**: Contributors sometimes add scans of death certificates, clippings or register pages among a memorial's photos. Open every photo, and check that a scan is a real record and not a typed family sheet.
+- A memorial page with no photograph is a contributor's claim, not a record.
+
+### Social Security NUMIDENT
+**Unchecked**: The public NUMIDENT files are reported to stop at deaths in 2007. For a later death, use another source.
+
 ## Record Types
 
 ### Birth Certificates

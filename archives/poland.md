@@ -17,7 +17,7 @@ Polish genealogical records are extensive but access varies significantly by reg
 - **Coverage**: Indexed parish records (births, marriages, deaths) across Poland. Coverage varies by voivodeship.
 - **Cost**: Free
 - **Searchable**: Yes (by surname, parish, event type, date range)
-- **AI accessibility**: AI-searchable. Results are structured HTML tables.
+- **AI accessibility**: Use an ordinary browser. The results table is filled in by script, so a plain page fetch returns only the search form (seen in May 2026).
 - **Languages**: Polish (some English interface elements)
 
 **Search tips:**
@@ -25,6 +25,7 @@ Polish genealogical records are extensive but access varies significantly by reg
 - For common surnames (Nowak, Kowal), filter by specific parish or voivodeship
 - Cross-reference both spouses' surnames to narrow results
 - A result is an index entry, not the record. Many entries link to the scan, on Skanoteka, Metryki, Szukaj w Archiwach or FamilySearch. The link usually opens the whole register, so find the page by year and act number
+- ⚠ **Unchecked warning**: another researcher reports that automated requests may receive made-up rows instead of real index entries. We found no confirmation on 2026-12-24. Until this is settled, confirm any row that matters by hand in a browser, or at the register itself
 - Read the remarks as well as the main columns. Indexers put details there that have no column of their own
 
 ### Szukaj w Archiwach (Search in Archives)
@@ -55,6 +56,28 @@ Polish genealogical records are extensive but access varies significantly by reg
 - **Searchable**: Yes (by surname, town, record type, year range)
 - **AI accessibility**: AI-searchable via the JewishGen interface
 - **Use**: The first stop for a Polish-Jewish line. ⚠ It indexes what has been transcribed, not what survives — an absent town means "not yet indexed", never "no records". Search on sound, not spelling.
+
+### Poznan Project
+- **URL**: https://poznan-project.psnc.pl/
+- **Coverage**: Marriages from historical Greater Poland (Wielkopolska), 1800 to 1899. The site reports over 1 million entries, about three quarters of the marriages of that period, from Catholic and Evangelical parishes and civil registry offices. (Checked 2026-12-24)
+- **Searchable**: Yes
+- **Unchecked**: Two counties can have parishes of the same name, so confirm which parish a result means.
+
+### BaSIA
+- **URL**: https://www.basia.famula.pl/en/
+- **Searchable**: By one or more people, place and distance, years, and type of record, with an English interface (Checked 2026-12-24)
+- **Unchecked**: It covers the archives of Poznań, Kalisz, Konin, Gniezno and Leszno. Look up the parish coverage before you treat an empty result as a negative.
+
+### PomGenBaza (Pomeranian Genealogical Society)
+- **URL**: https://www.ptg.gda.pl/
+- **Searchable**: Indexes of parish and civil records, cemeteries and monuments, with a list of the parishes covered (Checked 2026-12-24)
+- **Note**: New rules for using the indexes take effect on 1 January 2027. Read them first. (Checked 2026-12-24)
+- **Unchecked**: It covers West Prussia and Pomerania, and many Evangelical parishes are not indexed.
+
+### Genealogia w Archiwach
+- **URL**: https://www.genealogiawarchiwach.pl/
+- **Coverage**: Unchecked: scans from state archives in northern Poland.
+- **Unchecked**: Plain text search often returns nothing, so browse by town instead. Many digitized Evangelical volumes have no date recorded, and a year filter hides them.
 
 ### Mapa Nazwisk (Surname Map)
 - **URL**: https://www.mapanazwisk.eu/en/
@@ -88,6 +111,8 @@ Poland was partitioned among Russia, Prussia, and Austria from 1795 to 1918. Rec
 | Russian (Congress Poland) | Russian, Polish, Latin | Polish state archives |
 | Prussian (Greater Poland, Silesia) | German | Polish state archives, some in German archives |
 | Austrian (Galicia) | Latin, German, Polish | Polish state archives, Gesher Galicia |
+
+**Civil registration in the Prussian partition** began on **1 October 1874**, under a law of 9 March 1874. Before that, look in church registers. (Checked 2026-12-24: https://www.compgen.de/?p=67147)
 
 ## Belarusian Connection
 

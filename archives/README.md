@@ -64,6 +64,15 @@ Throughout these guides, databases are marked with accessibility indicators:
 - **Browser-only**: Requires interactive browser navigation (CAPTCHAs, login, JavaScript-heavy interfaces)
 - **In-person only**: Physical visit or written request required
 
+## Checked and Unchecked Tips
+
+Some tips in these guides carry a label:
+
+- **Checked** (with a date): we saw it on the archive's own site, or in the official source named beside it. The label covers only what the sentence says.
+- **Unchecked**: we have not confirmed it. Treat it as a lead, and test it before you log a "found nothing" that depends on it.
+
+The tips labelled on 2026-12-24 were prompted by the [genealogy-research skill](https://gist.github.com/steveruizok/9741dbc3726334adbc037f7316aa1914) published by steveruizok, and are written here in our own words.
+
 ## Maintenance
 
 Every archive guide must include YAML frontmatter:

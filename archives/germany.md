@@ -54,11 +54,17 @@ Each German state (Bundesland) has its own state archive:
 ### Civil Registration (Standesamt)
 Started at different dates depending on the region:
 - Rhineland (French influence): from 1798
-- Prussia: from 1874
+- Prussia: from 1 October 1874. The area of the Cologne appeal court and the former free city of Frankfurt were outside that law. (Checked 2026-12-24: https://www.compgen.de/?p=67147)
 - Bavaria: from 1876
 - All of Germany: from 1876
 
 Records are held by local civil registry offices (Standesämter). After privacy periods expire, they transfer to state archives.
+
+### Place names in FamilySearch titles
+**Unchecked**: German collection titles may begin with the place name. A title starting "Wedding." can mean the Berlin district of Wedding, not a marriage record.
+
+### West Prussia
+**Unchecked**: https://www.westpreussen.de/ is reported to list which archive holds which church register, by year. It refused our test request on 2026-12-24, so open it in an ordinary browser.
 
 ### Church Records (Kirchenbücher)
 The primary genealogical source before civil registration:

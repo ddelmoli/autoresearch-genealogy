@@ -42,6 +42,12 @@ English and Welsh genealogical records are extensive, well-organized, and increa
 - **AI accessibility**: Index is AI-searchable. Certificates are physical documents or PDFs.
 - **Note**: The certificate contains far more information than the index. Birth certificates include parents' names, father's occupation, and address. Marriage certificates include fathers' names and occupations. Always order the certificate.
 
+### Find a Will (probate search)
+- **URL**: https://probatesearch.service.gov.uk/
+- **Coverage**: Probate records and wills for England and Wales (Checked 2026-12-24)
+- **AI accessibility**: Browser-only. The page needs JavaScript (Checked 2026-12-24)
+- **Unchecked**: Searching two first names may return people with either one. Read each result.
+
 ### The National Archives (TNA)
 - **URL**: https://www.nationalarchives.gov.uk/
 - **Coverage**: Wills (1384 to 1858), military records, immigration records, Nonconformist registers, and much more. TNA Discovery catalog indexes millions of records.
