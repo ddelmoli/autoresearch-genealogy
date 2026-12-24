@@ -58,6 +58,14 @@ Find source-backed candidate relationships for deceased ancestors without treati
    d. `site:wikitree.com "[ANCESTOR NAME]"`
    e. `"[ANCESTOR NAME]" genealogy [LOCATION] [SURNAME]`
 
+   **Naming pattern check** (when the parents are still unknown and at least two of the target's children are recorded). Many families named children after grandparents, so the children's names can suggest whom to search for:
+   a. Read the naming custom for that place in its `archives/` guide (for example `archives/italy.md` or `archives/scotland.md`). The order differs by country. If the guide describes no such custom, skip this check.
+   b. List ALL the target's recorded children in birth order, with the source for each, including those who died young. A gap in the list shifts every later position. A name used twice often means the first child of that name died.
+   c. Write down the predicted names of the target's father and mother BEFORE searching. The children of the target's brothers and sisters can point to the same pair.
+   d. Search for that couple in the right place and years: their marriage, then a baptism or birth of the target naming them. Look for rival couples with the same names too.
+   e. **It suggests candidates and never proves a parent link.** Do not add or link a parent on a naming match, not even as a speculative tree entry, and do not count the match as corroboration for a couple you found by using it. Without a record naming the parents, write the candidate couple in `Open_Questions.md` with the record that would settle it.
+   f. A mismatch rules nobody out, because families often departed from the custom. Log the predicted names and the searches run, including the empty ones.
+
 4. **Additional search strategies**: For any line that originates outside your home country, consult the relevant archive guide in `archives/` for country-specific databases, access methods, and AI accessibility notes before searching that line.
 
    **Country-specific archive guides** (read the relevant guide before searching that country's records):

@@ -181,6 +181,9 @@ movement honestly.
      IMPROVE          -> 25-person-research-sweep   (the default unit of work)
      EXPAND           -> 01-tree-expansion + the frontier declaration pattern;
                          use 25 when the parent is not findable on FS either.
+                         If the row has two or more recorded children, run 01's
+                         naming pattern check (step 3) before closing it as a
+                         negative. It suggests candidates, never a parent edge.
                          The draw reserves a share (default 0.75) for DIRECT
                          ancestors of Gen 1; rows are tagged [direct ancestor] /
                          [collateral]. Work top-down; do not skip the collaterals.

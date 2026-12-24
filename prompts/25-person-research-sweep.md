@@ -93,6 +93,13 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
       IMAGE is the record. A source's "Web Page (Link to the Record)" field often
       holds a direct archive ARK, and the surrounding fascicolo frequently answers
       a question nobody asked it.
+   g. IF THE PARENTS ARE UNKNOWN and two or more children are recorded, run the
+      NAMING PATTERN CHECK (prompt 01, step 3): list the children in birth order,
+      predict the grandparents' names from the custom in the region's `archives/`
+      guide, then search for that couple.
+      ! IT SUGGESTS CANDIDATES AND NEVER PROVES A PARENT LINK. No edge, not even
+      with a `?`, rests on a naming match: it takes a record naming the parents.
+      Without one, the candidate couple goes to Open_Questions.
 
 2. READ WHAT YOU FIND, AT THE SOURCE. Do not write a claim from a search-result
    summary or a structured data panel: a panel states a guess as confidently as a
