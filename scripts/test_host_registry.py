@@ -95,13 +95,23 @@ class NegativeControls(unittest.TestCase):
         for tok in ("fold3:", "nycdoris:", "jri:", "geshergalicia:", "anc:"):
             self.assertFalse(H.is_record_locator(tok), tok)
 
-    def test_JOWBR_IS_DELIBERATELY_NOT_A_HOST(self):
-        """The 01 AUG 2026 memorial ruling keeps burial evidence OFF the ARK metric;
-        registering JOWBR would fold that class back in by the back door."""
+    def test_JOWBR_IS_NOT_A_DEFAULT_HOST(self):
+        """A new vault does not count burial-index rows as records: the 01 AUG 2026
+        memorial ruling. A vault may still register the host on purpose (operator ruling,
+        06 NOV 2026), so this reads the defaults and never the live vault."""
         self.assertNotIn("jowbr", VC.DEFAULTS["hosts"])
-        self.assertNotIn("jowbr", H.EMITTED_HOST_IDS)
+        self.assertNotIn("jowbr", H._default_host_ids())
+
+    def test_JOWBR_COUNTS_ONLY_WHERE_THE_VAULT_REGISTERS_IT(self):
+        """Counted exactly when registered: neither by the back door nor ignored."""
+        try:
+            hosts = VC.get_hosts(VC.resolve_vault())
+        except SystemExit:  # how resolve_vault() says that no vault is selected
+            hosts = VC.DEFAULTS["hosts"]
+        registered = "jowbr" in hosts
+        self.assertEqual("jowbr" in H.EMITTED_HOST_IDS, registered)
         body = "- **Sources** (x):\n  - burial — jowbr:12345\n"
-        self.assertEqual(H.count_records(body), 0)
+        self.assertEqual(H.count_records(body), int(registered))
 
     def test_JOWBR_is_still_ALLOWLISTED_as_a_collection_title(self):
         """Not a record HOST, and also not the EXCLUDED memorial class -- both true."""
