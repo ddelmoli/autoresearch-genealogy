@@ -222,11 +222,24 @@ def quoted(needle: str, hay: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(n)}(?!\w)(?! ?\[\??\]?)", h) is not None
 
 
+SUFFIXES = {**dict.fromkeys(("jr", "junr", "jun", "junior"), "jr"),
+            **dict.fromkeys(("sr", "senr", "sen", "senior"), "sr")}
+
+
+def suffix_form(words: list[str]) -> list[str]:
+    """One spelling for a closing junr. / senr., so that only the spelling is forgiven:
+    jr and sr still differ, and a suffix on one side only is judged as before."""
+    if len(words) > 1 and words[-1] in SUFFIXES:
+        return [*words[:-1], SUFFIXES[words[-1]]]
+    return words
+
+
 def similar(a: str, b: str, given_alone: bool = False) -> bool:
     """Do two names plausibly match, first name and last, allowing a spelling change?
     `given_alone` accepts first names without a surname in `b`, because a birth record
     usually gives the child none. A leading *fu* ("the late") is not part of a name."""
-    x, y = ([w for i, w in enumerate(fold(n).split()) if i or w != "fu"] for n in (a, b))
+    x, y = (suffix_form([w for i, w in enumerate(fold(n).split()) if i or w != "fu"])
+            for n in (a, b))
     if not x or not y:
         return False
 

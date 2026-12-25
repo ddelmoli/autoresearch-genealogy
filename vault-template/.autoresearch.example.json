@@ -51,7 +51,7 @@
   "_comment_logins": "OPTIONAL. The research websites the operator signs in to, checked before each sitting by scripts/session_logins.py (skill: session-logins). Per-OPERATOR data, never a secret: passwords stay in the password manager. probe.kind: signout_visible (default; a VISIBLE sign-out control), text (pattern = a regex the signed-in page shows), cookie (name = a cookie that exists only when signed in; only the name is read), fetch_json (url = a same-origin path that answers JSON only when signed in). keywords = 1-5 hints the password manager matches its items on.",
   "logins": [
     { "id": "familysearch", "label": "FamilySearch", "url": "https://www.familysearch.org/en/tree/", "website": "https://www.familysearch.org", "keywords": ["familysearch"],
-      "probe": { "kind": "fetch_json", "url": "/service/tree/tree-data/groups/current-groups?includePending=false" }, "login_url": "https://www.familysearch.org/auth/familysearch/login" },
+      "probe": { "kind": "signout_visible" }, "login_url": "https://www.familysearch.org/auth/familysearch/login" },
     { "id": "wikitree", "label": "WikiTree", "url": "https://www.wikitree.com/", "website": "https://www.wikitree.com", "keywords": ["wikitree"] }
   ],
 

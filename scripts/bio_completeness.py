@@ -109,12 +109,19 @@ def narrative_lines(block: str) -> int:
     return n
 
 
+def known_date(*values) -> bool:
+    """True when any value carries a year. A header reading "d. unknown" reaches the record
+    as the text itself, and a bare truth test credited it as a known date (measured
+    25 DEC 2026: 35 of 711 "complete" entries stood on one)."""
+    return any(re.search(r"\d{3,4}", str(v or "")) for v in values)
+
+
 def facets(rec, block, has_children):
     """Which facets this entry carries. Returns {facet: bool}."""
     body = block or ""
     f = {
-        "born": bool(rec.born or rec.born_phrase),
-        "died": bool(rec.died or rec.died_phrase),
+        "born": known_date(rec.born, rec.born_phrase),
+        "died": known_date(rec.died, rec.died_phrase),
         "parents": bool(rec.parents),
         "spouse_or_children": bool(rec.spouse) or has_children,
         "sources": bool(SOURCES_RE.search(body)),

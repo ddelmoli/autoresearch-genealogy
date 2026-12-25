@@ -208,6 +208,14 @@ check(not E.similar("Pietro Carlo Example", "Carlo", True), "a middle name alone
 check(not E.similar("Pietro Example", "Pietro"), "a parent with no surname needs a note")
 check(E.similar("fu Anna Placeholder", "Anna Placeholder"), "a leading fu is ignored")
 check(not E.similar("Anna Placeholder", "Berta Sample", True), "another person does not match")
+for form in ("junr.", "jun.", "Junior", "Jr"):
+    check(E.similar("Carlo Example Jr.", f"Carlo Example {form}", True), f"{form} is Jr.")
+check(E.similar("Carlo Example Sr.", "Carlo Example senr."), "senr. is Sr.")
+for form in ("senr.", "Sr.", "Senior"):
+    check(not E.similar("Carlo Example Jr.", f"Carlo Example {form}", True)
+          and not E.similar("Carlo Example Jr.", f"Carlo Example {form}"), f"Jr. is not {form}")
+check(not E.similar("Carlo Example Jr.", "Carlo Example"), "a missing Jr. is judged as before")
+check(not E.similar("Carlo Example Jr.", "Berta Sample junr.", True), "a suffix is not a match")
 
 print("== second readings and conflicts")
 with vault() as v:
