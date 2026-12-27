@@ -203,7 +203,10 @@ movement honestly.
    - Check before searching, PER SOURCE: grep logs/ and Open_Questions.md for
      the name first, and do not re-run a spent route.
    - Log negatives. "Searched X, found nothing" is the deliverable that stops
-     the next session repeating it.
+     the next session repeating it. It needs a CONTROL: the same search must find
+     a record known to be in that collection. Without one, log it as UNTESTED; it
+     closes no question and retires no route.
+   - Never reject a person on a date alone. Read the act and its margins first.
    - ! ANYTHING NEEDING FURTHER RESEARCH GETS AN Open_Questions ENTRY, not just a
      narrative bullet. An entry states CURRENT STATE; Open_Questions is the
      register of what is UNRESOLVED, and a discrepancy recorded only on an entry

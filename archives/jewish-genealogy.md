@@ -25,6 +25,8 @@ Jewish genealogy is organized by record type and challenge rather than by countr
 - **Cost**: Free
 - **Searchable**: Yes (by name, place, date)
 - **AI accessibility**: AI-searchable
+- **Search by submitter**: The advanced search has fields for the submitter's last and first name. A relative who survived may have submitted pages for several family members, so search for known survivors and emigrants as submitters, not only for victims. (Fields checked 2026-12-27)
+- **Caution**: A page is a relative's testimony, often written decades later. Use it as a lead to names and relationships, and confirm them in a record.
 
 ### ITS / Arolsen Archives
 - **URL**: https://arolsen-archives.org/
@@ -151,6 +153,19 @@ Jewish names changed across multiple transitions, creating one of the most chall
 - **Russian/Polish/German/Hungarian civil registration** used local-language versions of names. The same person might appear as Moyshe in Yiddish records, Moisei in Russian records, and Moritz in German records.
 - **At immigration**: Americanization was common. Moyshe became Morris, Rivka became Rebecca, Chaim became Hyman, Shmuel became Samuel.
 - **Surname changes**: Some families changed surnames at immigration or later. Others adopted surnames only when required by law (e.g., the 1787 Austrian decree requiring Jews to take fixed surnames).
+
+### Galicia: children under the mother's surname
+
+Most Galician Jewish couples married only in a religious ceremony, which the Austrian state did not recognize. Their children were recorded as illegitimate, and often under the mother's surname. (Checked 2026-12-27 in Suzan Wynne, [Marriage and Family Laws in Galicia](https://www.wmjgs.org/marriage-and-family-laws-in-galicia.php), first published in The Galitzianer in 2003.)
+
+- **Practice varied by district and year.** Under rules in force from 1877, a father was named only if he followed a set procedure. Many registers of 1877 to 1885 still give his surname. From about 1885 some give the child no surname, and by 1900 some districts name only the mother and her parents.
+- **Search every child under both surnames**, and also by given name with the mother's name.
+- **The mother may carry her own mother's surname** for the same reason. A surname that changes between generations is not by itself a sign of a different family.
+- **Read the margins of the birth entry.** Couples often married in a civil ceremony years later, for example before emigrating. Registrars then noted the marriage on the children's entries, usually changing the surname to the father's.
+- **Look for a civil marriage long after the children were born.**
+- **"Illegitimate" here describes the law, not the family.** It does not mean the parents were unmarried in their community, and it does not identify the father. Naming him takes a record.
+
+This source covers Galicia only. Check the local law before applying it to another region.
 
 **Search tools**: Standard Soundex misses many Jewish name variants. The Daitch-Mokotoff Soundex was designed specifically for Eastern European Jewish names and should always be used alongside standard Soundex. JewishGen's search tools use Daitch-Mokotoff by default.
 

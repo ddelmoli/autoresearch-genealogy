@@ -73,6 +73,8 @@ Some tips in these guides carry a label:
 
 The tips labelled on 2026-12-24 were prompted by the [genealogy-research skill](https://gist.github.com/steveruizok/9741dbc3726334adbc037f7316aa1914) published by steveruizok, and are written here in our own words.
 
+The two tips added to the Jewish guide on 2026-12-27 were prompted by [genealogy-research-skill](https://github.com/anihakutin/genealogy-research-skill) by Heshie Brody, checked against the sources named beside them.
+
 ## Maintenance
 
 Every archive guide must include YAML frontmatter:

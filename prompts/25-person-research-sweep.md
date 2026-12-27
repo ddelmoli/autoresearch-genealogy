@@ -106,6 +106,10 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
    fact, and the hedge lives in the prose. Open the image or the page.
    ! A HINT IS A CANDIDATE, NOT A RECORD. Evaluate it on IDENTIFIERS before citing
    it -- a matching date is never evidence of identity on its own.
+   ! NEVER REJECT A PERSON ON A DATE ALONE. Open the record, read the whole act and
+   its margins (later marriages and deaths are often noted there), then decide on
+   parents, spouse and place. If the image cannot be opened, keep the person as a
+   candidate. Full rule in CLAUDE.method.md.
 
 3. WRITE THE BIOGRAPHY into the person's entry. Not a locator dump: what the
    records establish about this life -- birth, baptism, marriage(s), children,
@@ -129,6 +133,10 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
 4. RECORD THE NEGATIVES on the entry, with their SCOPE: what was searched, under
    which spellings, and what that search structurally cannot contain. "Not on FS"
    is not "does not exist"; "not under this spelling" is not "absent".
+   ! RUN A CONTROL SEARCH FIRST: with the same form and filters, find a record you
+   know is in that collection, and log it beside the negative. If the control fails,
+   or you know of none, log the search as UNTESTED, not as a negative. Full rule in
+   CLAUDE.method.md.
 
 5. QUEUE, NEVER PERFORM, any outward mutation (FS attach/merge/edit/create) as an
    `FS write-back QUEUED` bullet with its evidence and the person's life_status.
