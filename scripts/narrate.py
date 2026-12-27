@@ -17,8 +17,9 @@ subcommand appends one event to the stream `scripts/visualizer.py` serves (see
                     [--person P-XXXXXX]   (whose evidence it is; switches the person card)
   narrate.py done [--id P-XXXXXX] [--why "what the work on this person came to"]
                     (clears the person card; with --id, only if the card still shows them)
-  narrate.py negative "Searched the town vital records 1790-1810" [--why "..."]
+  narrate.py negative "Searched the town vital records 1790-1810" [--why "..."] [--person P-XXXXXX]
   narrate.py finding "Her father is named in the 1805 deed" [--tier strong|moderate|speculative]
+                    [--person P-XXXXXX]   (who it is about; without it, the person on the card)
   narrate.py term "ARK" "a permanent link to one record on FamilySearch"
   narrate.py question Q270 [--pos "3 of 10"] [--why "why it might close today"]
                     (title, age and what would settle it are read from the register)
@@ -46,6 +47,8 @@ def cmd_start(a):
     ve.ACTIVE.write_text(a.title + "\n", encoding="utf-8")
     if ve.SAID.exists():
         ve.SAID.unlink()             # a new sitting shows its own chat text only
+    if ve.TABS.exists():
+        ve.TABS.unlink()             # tab numbers belong to one sitting
     ve._remember(None)
     ve.append({"type": "start", "title": a.title})
     print(f"visualizer active: {ve.EVENTS}")
@@ -269,6 +272,22 @@ def relations(person_id, people, anchors):
     return out
 
 
+def subject_for(pid):
+    """(subject, source) for a finding or an empty search.
+
+    A finding with no person cannot be placed on a chart. `--person` is what the
+    session said, so its source is "given". Without it the person on the card is
+    used and marked "card": that is a guess, because a finding can be about a
+    relative. With nobody on the card there is no subject, never an invented one.
+    """
+    source = "given" if pid else "card"
+    pid = pid or (ve._remember() if ve.is_active() else None)
+    if not pid:
+        return None, None
+    pe = person_event(pid=pid)
+    return {k: v for k, v in pe.items() if k != "type" and v not in (None, "")}, source
+
+
 def emit(ev):
     if not ve.is_active():
         print("visualizer not active; nothing recorded (run: narrate.py start)", file=sys.stderr)
@@ -294,7 +313,9 @@ def main(argv=None):
     s = sub.add_parser("done"); s.add_argument("--id", help="clear the card only if it still shows this person")
     s.add_argument("--why", help="one line: what the work on this person came to")
     s = sub.add_parser("negative"); s.add_argument("text"); s.add_argument("--why")
+    s.add_argument("--person", help="vault id of the person searched for")
     s = sub.add_parser("finding"); s.add_argument("text")
+    s.add_argument("--person", help="vault id of the person the finding is about")
     s.add_argument("--tier", choices=["strong", "moderate", "speculative"])
     s = sub.add_parser("term"); s.add_argument("term"); s.add_argument("meaning")
     s = sub.add_parser("question"); s.add_argument("label"); s.add_argument("--pos"); s.add_argument("--why")
@@ -334,9 +355,13 @@ def main(argv=None):
         if ve.is_active():
             ve._remember(None)       # the hook's next single-person input starts a fresh card
     elif a.cmd == "negative":
-        emit({"type": "negative", "text": a.text, "why": a.why})
+        subject, source = subject_for(a.person)
+        emit({"type": "negative", "text": a.text, "why": a.why,
+              "subject": subject, "subject_from": source})
     elif a.cmd == "finding":
-        emit({"type": "finding", "text": a.text, "tier": a.tier})
+        subject, source = subject_for(a.person)
+        emit({"type": "finding", "text": a.text, "tier": a.tier,
+              "subject": subject, "subject_from": source})
     elif a.cmd == "question":
         q = ve.question_context(a.label) or {"label": a.label.upper(), "title": "(not found in the register)"}
         emit({"type": "question", **q, "pos": a.pos, "why": a.why})

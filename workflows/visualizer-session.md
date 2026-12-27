@@ -19,6 +19,7 @@ and each change written to the tree.
 | `scripts/visualizer_events.py --hook` | Claude Code hook (PreToolUse, PostToolUse, UserPromptSubmit, Stop). Records WHAT ran; before a tool runs, switches the question and person cards to what it is about to touch. A no-op unless the visualizer is active. |
 | `scripts/narrate.py` | Records WHY: narration, phase, person, evidence verdicts, negatives, findings. |
 | `scripts/visualizer.py` | Serves the page on `127.0.0.1` and streams the events live. |
+| `scripts/fan_data.py` | Writes `.claude/visualizer/fan.json`, the tree a fan chart would need: direct ancestors, when each was added, and the nearest direct ancestor for everyone else. No page draws it yet. Private and gitignored, like the stream. |
 | `.claude/visualizer/events.jsonl` | The stream. Gitignored. Holds vault text, so it is private. |
 | `.claude/visualizer/ACTIVE` | On/off flag. Its `session:` line names the one Claude session whose hooks may write; set by `narrate.py start`, so a second session in the same repo never leaks onto the page. |
 
@@ -94,9 +95,9 @@ this vault's tooling: plain words, no script names, no internal jargon (say
 - **Every person finished**: `narrate.py done --id P-XXXXXX --why "<what it came to>"`, so the card clears before the next piece of work.
 - **Before a search**: one `say` line naming what is about to be searched and what it would show.
 - **Every record judged**: `narrate.py evidence "<record, in words>" --verdict counted|excluded|candidate --why "<the reason>" --person P-XXXXXX`. Always pass `--person` (the vault id the record is evidence FOR): the page switches its person card to match, so the ledger never sits under the previous person's name. This matters most in the question slice, where no `person` narration precedes the records. This is the heart of the visualizer. Say the reason the method gives (a user tree is not evidence; an image-less memorial page is a contributor's assertion; a sibling's baptism does not name her; a hint is a candidate until its identifiers match).
-- **Every empty search**: `narrate.py negative "<what was searched, which years>"`. A negative is data; show it.
+- **Every empty search**: `narrate.py negative "<what was searched, which years>" --person P-XXXXXX`. A negative is data; show it.
 - **Every question in the question slice**: `narrate.py question Q### --pos "3 of 10" --why "<why it might close today>"` before working it, and `narrate.py outcome Q### --status resolved|advanced|blocked|untouched|swapped --why "<what was found, or what stopped it>"` when you record it. The page reads the question's title, age and settle condition from the register itself, so say only what the register does not: why this one, and how it ended. (Reading a question with `question_store.py --show` also puts its card on the page, as a fallback.)
-- **Every conclusion**: `narrate.py finding "<claim>" --tier strong|moderate|speculative`.
+- **Every conclusion**: `narrate.py finding "<claim>" --tier strong|moderate|speculative --person P-XXXXXX`. Name the person it is ABOUT: without `--person` the event takes whoever is on the card and says so (`subject_from: card`), and a finding is often about a relative.
 - **A term the watcher will not know**: `narrate.py term "<term>" "<one-line meaning>"`, once.
 
 Pace: narrate before acting, not after a long run of tool calls, so the page

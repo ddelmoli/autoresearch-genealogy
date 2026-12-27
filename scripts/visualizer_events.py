@@ -143,6 +143,107 @@ def _host(url):
     return m.group(1) if m else ""
 
 
+# --- Browser work in words a watcher can read ----------------------------------
+# Browser steps were logged as "javascript_exec", "zoom" or "Looked at the page", so
+# the "right now" line said nothing for most of a sitting. The title now names the
+# site and the kind of page. A step that opens nothing (a zoom, a read) names the page
+# its tab was last seen on, which is kept in TABS because each hook call is a new process.
+TABS = VIS_DIR / "tabs.json"
+SITES = [("familysearch.org", "FamilySearch"), ("ancestry.", "Ancestry"),
+         ("wikitree.com", "WikiTree"), ("findagrave.com", "Find a Grave"),
+         ("antenati", "Antenati"), ("jewishgen.org", "JewishGen"),
+         ("newspapers.com", "Newspapers.com"), ("genealogybank.com", "GenealogyBank"),
+         ("scotlandspeople.gov.uk", "ScotlandsPeople"), ("americanancestors.org", "American Ancestors"),
+         ("archive.org", "the Internet Archive"), ("szukajwarchiwach", "the Polish State Archives"),
+         ("geneteka", "Geneteka"), ("metryki", "Metryki"), ("yadvashem.org", "Yad Vashem"),
+         ("nationalarchives.gov.uk", "the UK National Archives"), ("archives.gov", "the US National Archives"),
+         ("findmypast.", "Findmypast"), ("freebmd.org", "FreeBMD"), ("freereg.org", "FreeREG"),
+         ("british-history", "British History Online"), ("british--history", "British History Online")]
+PAGES = [(r"/3:1:|/3%3A1%3A|imageviewer|/search/film/|/iiif|/an_u[ad]\d", "a record image"),
+         (r"/1:1:|/1%3A1%3A|/records/\d|discoveryui-content/view", "an indexed record"),
+         (r"/tree/person|/family-tree/person|/wiki/[A-Z][^/]*-\d+", "a family tree profile"),
+         (r"full-text", "full-text search results"),
+         (r"/memorial/\d", "a memorial page"),
+         (r"search|results|[?&]q=", "search results")]
+BROWSER_TOOLS = ("navigate", "preview_start", "get_page_text", "read_page", "find",
+                 "javascript_tool", "browser_batch", "computer", "form_input")
+
+
+def _is_browser(name):
+    server, _, tool = name.rpartition("__")
+    return tool in BROWSER_TOOLS and ("Browser" in server or "chrome" in server.lower())
+
+
+def page_label(url):
+    """'a record image on FamilySearch' for a URL; '' when it names no web site."""
+    host = _host(url)
+    if not host or not re.match(r"^(https?://)?[^/:]+\.[a-z]{2,}(:\d+)?(/|$)", url, re.I):
+        return ""
+    site = next((n for key, n in SITES if key in host), re.sub(r"^www\.", "", host))
+    kind = next((k for pat, k in PAGES if re.search(pat, url)), "a page")
+    return f"{kind} on {site}"
+
+
+def _tab_pages(update=None):
+    try:
+        pages = json.loads(TABS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pages = {}
+    if update:
+        pages.update(update)
+        try:
+            tmp = TABS.with_suffix(f".{os.getpid()}")
+            tmp.write_text(json.dumps(pages), encoding="utf-8")
+            tmp.replace(TABS)
+        except OSError:
+            pass
+    return pages
+
+
+def web_title(name, inp):
+    """One plain line for a browser call, a batch of them included."""
+    if name.endswith("browser_batch"):
+        calls = [(str(i.get("name", "")).split("__")[-1], i.get("input") or {})
+                 for i in inp.get("actions") or [] if isinstance(i, dict)]
+    else:
+        calls = [(name.split("__")[-1], inp)]
+    pages, seen, steps = _tab_pages(), {}, []
+
+    def add(text):
+        if text and text not in steps:
+            steps.append(text)
+
+    for tool, i in calls:
+        tab = str(i.get("tabId", ""))
+        if i.get("url") and tool in ("navigate", "preview_start"):
+            label = page_label(i["url"])
+            if label:
+                pages[tab] = seen[tab] = label
+                add(f"Opened {label}")
+            elif i["url"] in ("back", "forward"):
+                pages[tab] = seen[tab] = ""          # which page that is, the call does not say
+                add("Went to another page")
+            continue
+        on = pages.get(tab) or "the page"
+        act = i.get("action")
+        if i.get("action_summary"):
+            add(str(i["action_summary"]))
+        elif tool == "find":
+            add(f"Looked for {i.get('query', '')!r} on {on}")
+        elif tool in ("get_page_text", "read_page", "javascript_tool"):
+            add(f"Read {on}")
+        elif act == "zoom":
+            add(f"Looked closely at {on}")
+        elif act in ("screenshot", "scroll", "scroll_to"):
+            add(f"Looked at {on}")
+    if seen:
+        _tab_pages(seen)
+    # "Opened X; Read X" says one thing twice: keep the opening.
+    opened = {s[len("Opened "):] for s in steps if s.startswith("Opened ")}
+    steps = [s for s in steps if not any(s in (f"Read {p}", f"Looked at {p}") for p in opened)]
+    return ("; ".join(steps) or "Worked in the browser")[:200]
+
+
 PERSON_ID_RE = re.compile(r"\bid: (P-[0-9A-HJKMNP-TV-Z]{6})\b")
 
 
@@ -187,37 +288,14 @@ def tool_event(payload):
         ev.update(category="read", label="Search files",
                   title=f"Searched files for {inp.get('pattern', '')!r}",
                   detail=clip(inp.get("path", ""), 300))
-    elif "navigate" in name or name.endswith("preview_start"):
-        url = inp.get("url", "")
-        ev.update(category="web", label="Browser",
-                  title=f"Opened {_host(url) or url or inp.get('name') or 'a browser tab'}",
-                  detail=clip(url, 600))
-    elif "get_page_text" in name or "read_page" in name:
-        ev.update(category="web", label="Browser", title="Read the page",
-                  output=_output_head(resp))
-    elif "find" in name and ("Browser" in name or "chrome" in name):
-        ev.update(category="web", label="Browser",
-                  title=f"Looked on the page for {inp.get('query', '')!r}")
-    elif "javascript" in name:
-        ev.update(category="web", label="Browser", title="Read data from the page",
-                  detail=clip(inp.get("text", ""), 600), output=_output_head(resp))
-    elif "browser_batch" in name:
-        steps = []
-        for item in inp.get("actions") or []:
-            i = item.get("input") or {}
-            if i.get("url"):
-                steps.append(f"open {_host(i['url'])}")
-            elif i.get("action_summary"):
-                steps.append(i["action_summary"])
-            elif i.get("action") not in (None, "wait", "screenshot"):
-                steps.append(str(i.get("action")))
-            elif "get_page_text" in item.get("name", "") or "read_page" in item.get("name", ""):
-                steps.append("read the page")
-        ev.update(category="web", label="Browser",
-                  title=("; ".join(steps) or "Looked at the page")[:200])
-    elif name.endswith("__computer"):
-        summary = inp.get("action_summary") or inp.get("action") or "Browser actions"
-        ev.update(category="web", label="Browser", title=str(summary)[:160])
+    elif _is_browser(name):
+        ev.update(category="web", label="Browser", title=web_title(name, inp))
+        if inp.get("url"):
+            ev["detail"] = clip(inp["url"], 600)
+        elif "javascript" in name:
+            ev["detail"] = clip(inp.get("text", ""), 600)
+        if "get_page_text" in name or "read_page" in name or "javascript" in name:
+            ev["output"] = _output_head(resp)
     elif name in ("WebSearch",):
         ev.update(category="web", label="Web search",
                   title=f"Searched the web for {inp.get('query', '')!r}")
