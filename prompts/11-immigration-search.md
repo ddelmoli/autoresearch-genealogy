@@ -54,7 +54,7 @@ Search for immigration, naturalization, emigration, and passenger records for im
 
 3. **Search departure (emigration) indexes** — these are often far cleaner than the garbled US arrival index:
    a. **Stadsarchief Rotterdam HAL passenger database** (https://stadsarchief.rotterdam.nl/passagierslijsten): the Rotterdam departure side for Holland America Line ships, May 1900 to 1969, free. It is indexed by the person who booked the ticket, not by each family member, and often gives an initial in place of a full given name. Open the scan: it can show the ship, departure date, party size and sometimes a residence or place of origin (*woonplaats*, *herkomst*).
-   b. Other emigration records by origin: Hamburg (index and images at Ancestry and FamilySearch partners), Bremen, Antwerp (Red Star Line), Digitalarkivet (Norway, free, person only: see `reference/archive-manners.md`), Emihamn (Sweden, paid, through EmiWeb or ArkivDigital)
+   b. Other emigration records by origin: Hamburg (index and images at Ancestry and FamilySearch partners), Bremen, Antwerp (Red Star Line), Digitalarkivet (Norway, free, in the person's own browser: see `reference/archive-manners.md`), Emihamn (Sweden, paid, through EmiWeb or ArkivDigital)
    c. Use the departure index to recover the **European given name**, then re-search the US arrival manifest with that spelling.
 
 4. **Search naturalization records**:

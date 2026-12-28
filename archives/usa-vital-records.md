@@ -63,7 +63,7 @@ For records predating state registration, the county clerk or recorder of deeds 
 - **Maiden names and similar spellings are separate boxes.** Tick them before you log a negative. (Checked 2026-12-24)
 - **Unchecked**: A place typed into a web address may be ignored without a warning, which would make the results look wider or emptier than they are. Use the form.
 - **Unchecked**: Contributors sometimes add scans of death certificates, clippings or register pages among a memorial's photos. Open every photo, and check that a scan is a real record and not a typed family sheet.
-- **AI accessibility**: Closed to AI tools, including assistants that act for a person (`robots.txt`, checked 2026-12-28). You run the search. See [Archive Manners](../reference/archive-manners.md).
+- **AI accessibility**: Closed to AI tools, including assistants that act for a person (`robots.txt`, checked 2026-12-28). Use it only in [your own signed-in browser](../reference/archive-manners.md#working-in-your-own-browser), or search it yourself.
 - A memorial page with no photograph is a contributor's claim, not a record.
 
 ### Pennsylvania Death Indices (State Archives)

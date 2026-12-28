@@ -17,7 +17,7 @@ Norwegian genealogical records are among the best-digitized and most accessible 
 - **Coverage**: Census records (1801, 1865, 1875, 1891, 1900, 1910), church records, emigration protocols, military rolls
 - **Cost**: Free
 - **Searchable**: Yes (person search by name, parish, time period)
-- **AI accessibility**: Closed to AI tools. The site's `robots.txt` asks AI tools to stay out, including assistants that act for a person (checked 2026-12-24). Let the AI prepare the list, and open the pages yourself. See [Archive Manners](../reference/archive-manners.md).
+- **AI accessibility**: Closed to AI tools. The site's `robots.txt` asks AI tools to stay out, including assistants that act for a person (checked 2026-12-24). Use it only in [your own signed-in browser](../reference/archive-manners.md#working-in-your-own-browser), or open the pages yourself.
 - **Languages**: Norwegian and English interface available
 
 **Key collections:**
