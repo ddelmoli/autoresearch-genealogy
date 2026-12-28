@@ -81,7 +81,34 @@ check("every entry is a login with a reason", all(e["kind"] == "login" and e["re
 check("goal fits the 140-char limit",
       len(sl.request_payload([dict(g, label=g["label"] * 30) for g in good])["goal"]) <= 140)
 
+HS = dict(good[0], login_url="https://a.example.org/login",
+          submit_helper={"form": "#f", "user": "#u", "password": "#p", "button": "#b"})
+check("a site without a helper has none", sl.submit_js(good[0]) is None)
+check("a complete helper is valid", not sl.validate([HS]))
+check("a helper missing a selector is refused",
+      any("submit_helper" in p for p in sl.validate([dict(HS, submit_helper={"form": "#f"})])))
+
 NODE = shutil.which("node")
+if NODE:
+    # A minimal page: run the helper, send one key, count clicks on the site's button.
+    HARNESS = """
+const run = (o) => { let h, clicks = 0; const f = {getAttribute: () => o.action};
+  const el = {'#f': f, '#u': {form: f, value: o.user}, '#b': {form: f, click: () => clicks++},
+    '#p': {form: f, type: 'password', value: o.pass, addEventListener: (_, fn) => { h = fn; }}};
+  globalThis.document = {querySelector: (k) => el[k]};
+  globalThis.location = {origin: o.origin, href: o.origin + '/login'};
+  globalThis.setTimeout = (fn) => fn();
+  const r = __JS__;
+  if (h) for (let i = 0; i < 2; i++) h({key: o.key, isTrusted: o.trusted});
+  return r.split(':')[0] + ' ' + clicks; };
+const ok = {origin: 'https://a.example.org', action: '/s', user: 'x', pass: 'x', key: 'Enter', trusted: false};
+console.log(JSON.stringify([{}, {pass: ''}, {trusted: true}, {key: 'a'}, {origin: 'https://evil.example'},
+  {action: 'https://evil.example/s'}].map((c) => run({...ok, ...c}))));
+"""
+    r = subprocess.run([NODE, "-"], input=HARNESS.replace("__JS__", sl.submit_js(HS)), capture_output=True, text=True)
+    want = ["READY 1", "READY 0", "READY 0", "READY 0", "NOT INSTALLED 0", "NOT INSTALLED 0"]
+    check(f"helper clicks once, only for a scripted Enter on a filled same-site form: {r.stdout or r.stderr}",
+          r.returncode == 0 and json.loads(r.stdout) == want)
 if NODE:
     r = subprocess.run([NODE, "--check", "-"], input="async function f(){ return " + js + " }", capture_output=True, text=True)
     check("probe expression parses as JavaScript", r.returncode == 0)

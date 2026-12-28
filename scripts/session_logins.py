@@ -17,6 +17,8 @@ This script does not drive a browser. It prints what the agent runs:
 
   python3 scripts/session_logins.py                 # the plan: one line per site
   python3 scripts/session_logins.py --probe ID      # the JS expression for that site's tab
+  python3 scripts/session_logins.py --submit-helper ID   # for a site whose form ignores the
+                                                    #   password manager's Enter key
   python3 scripts/session_logins.py --request ID ID # the request_credentials payloads (a JSON
                                                     #   list, at most 5 sites each) for the
                                                     #   sites found signed out
@@ -130,6 +132,39 @@ _PROBE_JS = r"""await (async (spec) => {
 })(__SPEC__)"""
 
 
+# After a fill, 1Password sends a SCRIPTED Enter key to the password field. Browsers do
+# not submit a form for a scripted key, so on a form with no key handler of its own
+# nothing happens, and about 5 s later 1Password empties the fields and reports
+# `autosubmit_failed` (measured 28 DEC 2026 with a true/false recorder on the fields).
+# This turns that one key into a click on the site's own sign-in button. It never reads,
+# stores or returns a value: it only tests that both fields are non-empty. It runs once,
+# only on the site's own origin, and only if the form posts back to that origin.
+_SUBMIT_JS = r"""((s) => {
+  const q = (k) => document.querySelector(s[k]);
+  const f = q('form'), b = q('button'), u = q('user'), p = q('password');
+  if (location.origin !== s.origin) return 'NOT INSTALLED: wrong origin ' + location.origin;
+  if (!f || !b || !u || !p || p.type !== 'password' || [b, u, p].some((e) => e.form !== f)) return 'NOT INSTALLED: the form has changed';
+  if (new URL(f.getAttribute('action') || '', location.href).origin !== s.origin) return 'NOT INSTALLED: the form posts to another site';
+  let done = false;
+  p.addEventListener('keydown', (e) => {
+    if (done || e.key !== 'Enter' || e.isTrusted || !u.value.length || !p.value.length) return;
+    done = true;
+    setTimeout(() => b.click(), 50);
+  });
+  return 'READY';
+})(__SPEC__)"""
+SUBMIT_KEYS = ("form", "user", "password", "button")
+
+
+def submit_js(site):
+    """The submit helper for one site, or None if the site does not declare one."""
+    sel = site.get("submit_helper")
+    if not sel:
+        return None
+    origin = "/".join((site.get("login_url") or site["url"]).split("/", 3)[:3])
+    return _SUBMIT_JS.replace("__SPEC__", json.dumps({"origin": origin, **{k: sel[k] for k in SUBMIT_KEYS}}))
+
+
 def validate(sites):
     """Return a list of problems with the configured site list (empty = fine)."""
     problems, seen = [], set()
@@ -152,6 +187,9 @@ def validate(sites):
             problems.append(f"{sid}: url must be https")
         if not s.get("keywords"):
             problems.append(f"{sid}: keywords (1Password hints) missing")
+        h = s.get("submit_helper")
+        if h is not None and not (isinstance(h, dict) and all(h.get(k) for k in SUBMIT_KEYS)):
+            problems.append(f"{sid}: submit_helper needs a selector for each of {SUBMIT_KEYS}")
     return problems
 
 
@@ -195,6 +233,8 @@ def main(argv=None):
     ap.add_argument("--probe", metavar="ID", help="print the JS probe expression for one site")
     ap.add_argument("--request", nargs="+", metavar="ID",
                     help="print the request_credentials payload for these signed-out sites")
+    ap.add_argument("--submit-helper", metavar="ID",
+                    help="print the JS to run on one site's sign-in page BEFORE autofill")
     ap.add_argument("--json", action="store_true", help="print the site list as JSON")
     a = ap.parse_args(argv)
     vault = vault_config.resolve_vault(a.vault)
@@ -214,6 +254,13 @@ def main(argv=None):
             return 2
         print(probe_js(by_id[a.probe]))
         return 0
+    if a.submit_helper:
+        js = submit_js(by_id[a.submit_helper]) if a.submit_helper in by_id else None
+        if js is None:
+            print(f"{a.submit_helper!r} is unknown or declares no submit_helper")
+            return 2
+        print(js)
+        return 0
     if a.request:
         missing = [i for i in a.request if i not in by_id]
         if missing:
@@ -229,7 +276,8 @@ def main(argv=None):
     print(f"=== PRE-SESSION SIGN-IN CHECK ({len(sites)} sites) ===")
     for s in sites:
         kind = (s.get("probe") or {}).get("kind", "signout_visible")
-        print(f"  {s['id']:<18} {kind:<16} {s['url']}" + (f"   [{s['note']}]" if s.get("note") else ""))
+        print(f"  {s['id']:<18} {kind:<16} {s['url']}" + ("   [submit helper]" if s.get("submit_helper") else "") +
+              (f"   [{s['note']}]" if s.get("note") else ""))
     print("\nProbe each tab:  python3 scripts/session_logins.py --probe <id>   (javascript_tool)")
     print("Then, for the SIGNED_OUT ids, one consent prompt per printed payload (<=5 sites each):")
     print("                 python3 scripts/session_logins.py --request <id> <id> ...")

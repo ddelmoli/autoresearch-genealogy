@@ -296,7 +296,8 @@ def get_hosts(vault_dir):
 def get_logins(vault_dir):
     """Return the operator's pre-session sign-in list: a list of site dicts.
 
-    Each site: {id, label, url, website, keywords, probe?, login_url?, note?}.
+    Each site: {id, label, url, website, keywords, probe?, login_url?, submit_helper?,
+    note?}. `submit_helper` = CSS selectors {form, user, password, button}.
     `probe` = {kind: signout_visible (default) | text | cookie | fetch_json, ...};
     see scripts/session_logins.py, which is the only reader. Per-OPERATOR data (the
     accounts this person holds), so it lives in the vault config, never the

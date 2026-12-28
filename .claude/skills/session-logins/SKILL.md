@@ -40,8 +40,8 @@ python3 scripts/session_logins.py --request <id>…  # request_credentials paylo
    batch of up to five sites, never one per site. The password manager refuses
    a request with more than five entries (`invalid: schema`, no field named).
 4. For each: navigate to `login_href` (or the configured `login_url`; if the
-   sign-in control is a button with no link, click it), call
-   `autofill_credential` on the first page that offers to sign in, submit, and
+   sign-in control is a button with no link, click it), run the site's
+   `--submit-helper` if it is marked with one, call `autofill_credential` on the first page that offers to sign in, submit, and
    call `enter_verification_code` if a code is asked for (focus the field first;
    never ask for the code in chat). Re-run the probe: only a re-probe reading
    `SIGNED_IN` counts.
@@ -63,6 +63,20 @@ python3 scripts/session_logins.py --request <id>…  # request_credentials paylo
   extension did not answer, so wait 5 s and retry once; `not_connected` = the
   operator finishes connecting in the banner; `disabled_by_policy` = stop, the
   operator signs in by hand.
+- **`transport_error` with reason `retryable` often means nobody clicked Authorize in
+  time**, because the operator had stepped away. Do not send them to repair 1Password:
+  ask whether they are at the keyboard, then request again (operator, 28 DEC 2026).
+- **`autosubmit_failed` means the fill WORKED and the submit did not.** 1Password fills
+  the form, sends a scripted Enter key, and when nothing happens it empties the fields
+  about 5 s later. Browsers do not submit a form for a scripted key, so a form without
+  its own key handler never goes through. Looking afterwards shows empty fields and
+  reads like a failed fill. Measured 28 DEC 2026 on Find a Grave.
+  **So:** for a site marked `[submit helper]`, run
+  `session_logins.py --submit-helper <id>` on the loaded sign-in page BEFORE
+  `autofill_credential`. It must return `READY`. It clicks the site's own button when
+  that key arrives, and never reads a value. If it returns `NOT INSTALLED`, or the site
+  has no helper, leave the form open and ask the operator to sign in there. Do not
+  write a helper for another site without asking the operator.
 - ⚠ **`rate_limited` is the PASSWORD MANAGER's fill budget, not the site.** It
   refuses after about **five fills in a row** within a few minutes, and a 10 s wait
   does not clear it. So whichever sites come LAST in the signed-out list fail,
