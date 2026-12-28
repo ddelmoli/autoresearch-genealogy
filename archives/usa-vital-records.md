@@ -50,10 +50,10 @@ For records predating state registration, the county clerk or recorder of deeds 
 
 ### NYC Historical Vital Records (NYC Municipal Archives / DORIS)
 - **URL**: https://a860-historicalvitalrecords.nyc.gov
-- **Coverage**: ~13.3 million NYC **birth, death, and marriage** certificate IMAGES (78% digitized as of 19 JUN 2026), all five boroughs (Kings/Brooklyn, Bronx, Manhattan, Queens, Richmond/Staten Island). Typical public ranges: **births to ~1909, marriages to ~1949, deaths to ~1948** (rolling; recent years restricted).
+- **Coverage**: Roughly 13.3 million NYC **birth, death, and marriage** certificate images in scope, all five boroughs (Kings/Brooklyn, Bronx, Manhattan, Queens, Richmond/Staten Island). More than three quarters were digitized by mid 2026; the portal shows the current count. The city archive holds **births to 1909, deaths to at least 1950 and marriages to 1949**. Under the [Health Code](https://www.nyc.gov/assets/doh/downloads/pdf/about/healthcode/health-code-article207.pdf), section 207.21, deaths open after 75 years, on 31 January, so **the end year for deaths moves forward every year**. Births open after 125 years, so 1909 stays the last year until 2036. That section does not mention marriages. City pages differ by a year or two on deaths, so check the [archive's own page](https://www.nyc.gov/site/records/historical-records/genealogy.page). Later births and deaths are at the Department of Health, and later marriages are at the City Clerk. (Checked 2026-12-28. Whether every year held is already online was not confirmed.)
 - **Cost**: **Free** — full certificate images viewable AND downloadable, no account required.
 - **Search**: by **Last Name** (+ certificate type + borough + year) OR directly by **Certificate Number** (if known from a FamilySearch index or another cert). Browse mode also available by type/borough/year.
-- **AI accessibility**: **Browser-only** (DORIS image viewer; WebFetch returns 503). Drive it in Chrome; operator downloads the certificate JPG/PDF, then read via the crop/Read pipeline.
+- **AI accessibility**: **Browser-only** (the portal refuses automated fetches). Open it in a browser, download the certificate JPG or PDF, then read the image with your AI tool.
 - **Why it matters**: these are the *actual certificate images*, which carry data the FamilySearch *index* omits — e.g. **mother's maiden name on a birth cert**, **the deceased's parents on a death cert**. This is the source that resolves NYC maiden-name disputes and breaks Gen-5 brick walls on NYC immigrant-family lines. Pair it with the FamilySearch index (which gives the certificate number to look up here).
 
 ### Find a Grave search form
@@ -63,6 +63,7 @@ For records predating state registration, the county clerk or recorder of deeds 
 - **Maiden names and similar spellings are separate boxes.** Tick them before you log a negative. (Checked 2026-12-24)
 - **Unchecked**: A place typed into a web address may be ignored without a warning, which would make the results look wider or emptier than they are. Use the form.
 - **Unchecked**: Contributors sometimes add scans of death certificates, clippings or register pages among a memorial's photos. Open every photo, and check that a scan is a real record and not a typed family sheet.
+- **AI accessibility**: Closed to AI tools, including assistants that act for a person (`robots.txt`, checked 2026-12-28). You run the search. See [Archive Manners](../reference/archive-manners.md).
 - A memorial page with no photograph is a contributor's claim, not a record.
 
 ### Pennsylvania Death Indices (State Archives)

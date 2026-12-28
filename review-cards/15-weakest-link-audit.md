@@ -22,7 +22,7 @@ Prompt: [15 Weakest Link Audit](../prompts/15-weakest-link-audit.md)
 
 - Open the record for each step that was raised. Does it name the parent?
 - Check that the child in the record is your person, not another one with the same name.
-- Run `python3 scripts/family_tree.py check my-tree.ged` yourself, with your own file or vault folder, and compare the numbers.
+- Run `python3 scripts/weakest_link_report.py --vault VAULT` yourself, with your own vault folder, and compare the numbers.
 
 ## Reject The Result When
 

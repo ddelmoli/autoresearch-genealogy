@@ -35,7 +35,7 @@ Federal census records are the backbone of American genealogy research. Conducte
 - **Coverage**: Every 1950 population schedule, with its own name index and enumeration district maps
 - **Cost**: Free, no account (Checked 2026-12-24)
 - **Searchable**: By state, county or city, name, and enumeration district
-- **AI accessibility**: AI-searchable. One plain test search returned results (Checked 2026-12-24)
+- **AI accessibility**: AI-searchable. One plain test search returned results (Checked 2026-12-24). The site asks for 1 second between pages
 - **Use**: A second index beside FamilySearch and Ancestry. The National Archives says its name index was read by machine and is not fully accurate, so a missing name proves little. If the name fails, find the enumeration district from the address and read the pages. (Checked 2026-12-24, site FAQ)
 - **Unchecked**: Large cities may be filed under a combined "City, County" name, apart from the rest of the county. Two names typed together may return pages that match either one.
 

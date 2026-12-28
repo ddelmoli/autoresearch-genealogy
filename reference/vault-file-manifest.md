@@ -17,6 +17,7 @@ Canonical file names for the genealogy vault template. Prompts and workflows sho
 | Witness network | `Witness_Network.md` |
 | Unresolved people | `Unresolved_Persons.md` |
 | Research strategy | `Research_Strategy.md` |
+| Lookups for the person | `Lookup_Queue.md` |
 
 ## Generated Audit Files
 

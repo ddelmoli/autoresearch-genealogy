@@ -15,15 +15,16 @@ Country and region-specific guides for accessing genealogical records. Each guid
 
 | Guide | Countries/Regions | Key Databases |
 |---|---|---|
-| [ireland.md](ireland.md) | Ireland | IrishGenealogy.ie, NLI Parish Registers, Griffith's Valuation |
-| [england-wales.md](england-wales.md) | England, Wales | FreeBMD, GRO, The National Archives, FindMyPast |
-| [scotland.md](scotland.md) | Scotland | ScotlandsPeople, NRS, Old Parochial Records |
+| [ireland.md](ireland.md) | Ireland, Northern Ireland | NAI (1901/1911/1926 Censuses, Tithes), IrishGenealogy.ie, GRONI, PRONI, NLI, Griffith's Valuation |
+| [england-wales.md](england-wales.md) | England, Wales | FreeBMD, GRO, UK Probate Search, The National Archives, National Library of Wales, FindMyPast |
+| [scotland.md](scotland.md) | Scotland | ScotlandsPeople (Statutory, OPRs, Valuation Rolls, Kirk Sessions), NRS, National Library of Scotland |
 | [france.md](france.md) | France | Archives départementales, Geneanet, Filae |
 | [italy.md](italy.md) | Italy | Antenati, FamilySearch, diocesan archives |
 | [spain-portugal.md](spain-portugal.md) | Spain, Portugal | PARES, Torre do Tombo, Archivo General de Indias |
 | [germany.md](germany.md) | Germany | Archion, Matricula, regional archives |
 | [netherlands.md](netherlands.md) | Netherlands | WieWasWie, OpenArchives, Delpher |
 | [austria.md](austria.md) | Austria, Vienna | Matricula, ANNO, Lehmann, IKG Wien |
+| [switzerland.md](switzerland.md) | Switzerland | Church book scans by canton, FamilySearch, Register of Swiss Surnames, HLS, e-newspaperarchives.ch |
 | [hungary.md](hungary.md) | Hungary (historic) | FamilySearch, Matricula, Arcanum |
 | [norway.md](norway.md) | Norway | Digitalarkivet, nb.no, FamilySearch |
 | [sweden.md](sweden.md) | Sweden | Arkiv Digital, SVAR, Riksarkivet |

@@ -107,6 +107,18 @@ python3 scripts/scan_log.py --unit "Mill parish, births 1872" --show --require-c
 
 It lists every page that is unread, blurred, blocked or never logged. If any remain, say "not found in images 1 to 31", not "not in the register". Add `--file` with the saved image and the log refuses a page that is really an error message.
 
+## Look At Every Saved Image
+
+A file that opens is not yet a good copy. Look at each one and check:
+
+- The text is sharp. Viewers often show a blurred page first, and a fast screenshot saves that one.
+- The whole entry is there, including the last line and the margin.
+- It is the right page. Index links often lead one page too early or too late.
+- No user name, browser bar or tab is visible.
+- The file name says who, what and when, for example `reed-samuel-baptism-1904.jpg`.
+
+Before an AI opens many pages of one archive, read [Archive Manners](../reference/archive-manners.md).
+
 ## Discipline
 
 - **Index then image.** An index or transcription is a finding aid, never the citation. Open the linked image and confirm.

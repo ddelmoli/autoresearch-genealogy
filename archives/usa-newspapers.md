@@ -46,6 +46,8 @@ The labels **Checked** and **Unchecked** are explained in the [archive guide ind
 ### Subscription newspaper sites
 Newspapers.com, GenealogyBank and NewspaperArchive hold different titles. Look at each site's title list for the town before paying. A public library card may give free access.
 
+Newspapers.com asks AI tools to stay out, including assistants that act for a person (`robots.txt`, checked 2026-12-28). Let the AI prepare the list, and open the pages yourself. See [Archive Manners](../reference/archive-manners.md).
+
 ## Directories
 
 ### Telephone directories (Library of Congress)

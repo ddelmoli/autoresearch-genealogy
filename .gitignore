@@ -129,6 +129,7 @@ workflows/*.md
 prompts/_archive/
 
 # Generic framework methodology (no vault content, placeholder names only).
+!reference/archive-manners.md
 !reference/common-pitfalls.md
 !reference/confidence-tiers.md
 !reference/dna-interpretation-guardrails.md

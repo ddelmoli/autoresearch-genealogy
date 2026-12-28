@@ -20,7 +20,7 @@ Jewish genealogy is organized by record type and challenge rather than by countr
 - **AI accessibility**: Partially AI-searchable
 
 ### Yad Vashem Central Database of Shoah Victims' Names
-- **URL**: https://yvng.yadvashem.org/
+- **URL**: https://collections.yadvashem.org/en/names
 - **Coverage**: 4.8 million names of Holocaust victims. Based on Pages of Testimony submitted by survivors and family members, as well as historical documents.
 - **Cost**: Free
 - **Searchable**: Yes (by name, place, date)
@@ -64,12 +64,12 @@ Jewish genealogy is organized by record type and challenge rather than by countr
 - **AI accessibility**: AI-searchable for indexed collections
 
 ### JRI-Poland (Jewish Records Indexing - Poland)
-- **URL**: https://jri-poland.org/ (reachable through the JewishGen Unified Search)
-- **Coverage**: The largest index of Jewish vital records from Poland — births, marriages and deaths transcribed from Polish state archive holdings, organised by town.
-- **Cost**: Free (JewishGen account required)
-- **Searchable**: Yes (surname, town, record type, year range)
-- **AI accessibility**: AI-searchable
-- **Use**: The primary index for Polish-Jewish lines, and the complement to Gesher Galicia (which covers the former Galicia only). ⚠ Coverage is per-town and reflects transcription progress, not survival: a town returning nothing has not necessarily lost its records.
+- **URL**: https://www.jri-poland.org/search/
+- **Coverage**: An index of Jewish birth, marriage and death records from Poland, by town
+- **Cost**: Free account on its own site. It is not the JewishGen account. (Checked 2026-12-28)
+- **Searchable**: Yes
+- **AI accessibility**: Browser-only (needs your own account)
+- **Use**: The first index to try for a Polish-Jewish line. Gesher Galicia covers the former Galicia only. An index holds what has been transcribed, not what survives, so an empty town may only mean "not indexed yet".
 
 ### All Russia Family Tree (VGD)
 - **URL**: https://www.vgd.ru/
@@ -118,7 +118,7 @@ Many have been translated (at least partially) into English on JewishGen. The Ne
 Jewish immigration to the Americas, South Africa, Palestine/Israel, and Australia produced extensive documentation:
 
 - **HIAS (Hebrew Immigrant Aid Society) records**: The primary Jewish immigration assistance organization. Records include arrival information, sponsors, and destination.
-- **Ellis Island / Castle Garden passenger lists**: Standard US immigration records, searchable at https://www.libertyellisfoundation.org/
+- **Ellis Island / Castle Garden passenger lists**: Standard US immigration records, searchable at https://www.statueofliberty.org/arrival-search/
 - **Hamburg emigration lists**: Hamburg was the primary departure port for Eastern European Jews. Passenger lists from 1850 to 1934, indexed on Ancestry.com.
 - **Bremen records**: Another major departure port, though most Bremen records were destroyed in WWII.
 - **Liverpool records**: Transit port for many Eastern European Jewish emigrants heading to North America.
