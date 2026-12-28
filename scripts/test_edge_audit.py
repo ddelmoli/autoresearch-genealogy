@@ -46,7 +46,7 @@ def main():
     """⚠ THIS IS A LIVE-VAULT INTEGRATION CHECK, DECLARED HERE ON PURPOSE.
 
     It asserts against whatever vault `resolve_vault` selects -- it has no fixture
-    and cannot run without one, and that is deliberate: the property under test is
+    and says SKIPPED without one, and that is deliberate: the property under test is
     that the audit tier is POPULATED and correctly ORDERED on real data, which a
     synthetic vault cannot show.
 
@@ -57,7 +57,13 @@ def main():
     against the operator's live vault safe.
     """
     print("=== deferred 39-residual: the unmarked-edge audit tier ===")
-    vault = vault_config.resolve_vault()
+    vault = vault_config.resolve_vault_optional()
+    if vault is None:
+        # GitHub has no vault. Exiting 1 here also stopped every test after this one.
+        # A vault that is named but wrong still fails below.
+        print("  SKIPPED: no vault is set, so NOTHING was checked. "
+              "Set AUTORESEARCH_VAULT to run it.")
+        return 0
 
     rows = SP.lane_defects(vault)
     kinds = [r.get("_defect") for r in rows]
