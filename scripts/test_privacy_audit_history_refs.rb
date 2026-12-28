@@ -5,10 +5,11 @@
 #
 #   ruby scripts/test_privacy_audit_history_refs.rb      (exit 0 = pass)
 #
-# Pinned: a private term in a fetched `upstream` branch is not a finding, because we do
-# not publish that branch. The same term in a local branch, a tag, a branch of any other
-# remote, or an upstream commit merged into our own branch still is. Each case runs the
-# real script in a scratch repo with an invented term.
+# Pinned: a private term in a commit that `upstream` has published is not a finding, on
+# its fetched branch or on a branch of ours that contains it. The same term in a local
+# branch, a tag, a branch of any other remote, or a commit of our own on top of an
+# upstream one still is. Each case runs the real script in a scratch repo with an
+# invented term.
 
 require "open3"
 require "tmpdir"
@@ -78,8 +79,22 @@ end
 check("an unknown remote is scanned", true) do |dir, side|
   git(dir, "update-ref", "refs/remotes/upstream-copy/main", side)
 end
-check("an upstream commit merged into our branch is scanned", true) do |dir, side|
+check("an upstream commit merged into our branch is already public", false) do |dir, side|
   git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  git(dir, "merge", "-q", "--no-edit", side)
+end
+check("a local branch that starts from upstream is already public", false) do |dir, side|
+  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  git(dir, "branch", "pr", side)
+end
+check("our own commits on top of upstream are scanned", true) do |dir, side|
+  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  git(dir, "checkout", "-q", "-b", "pr", side)
+  commit(dir, "#{TERM} again\n")
+  commit(dir, "clean once more\n")
+  git(dir, "checkout", "-q", "main")
+end
+check("the same commits without an upstream remote are scanned", true) do |dir, side|
   git(dir, "merge", "-q", "--no-edit", side)
 end
 
