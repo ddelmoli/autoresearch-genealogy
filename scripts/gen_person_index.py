@@ -151,7 +151,10 @@ def _parse_flow_mapping(s):
     s = s.strip()
     try:
         import yaml  # optional; used if installed
-        return {str(k).lower(): v for k, v in (yaml.safe_load(s) or {}).items()}
+        # PyYAML turns an unquoted `2026-08-09` into a date object; the reader below
+        # keeps it as text. Return text from both, or a record depends on the machine.
+        return {str(k).lower(): v.isoformat() if hasattr(v, "isoformat") else v
+                for k, v in (yaml.safe_load(s) or {}).items()}
     except ImportError:
         pass
     out = _split_flow_items(s)

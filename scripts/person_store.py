@@ -1030,7 +1030,9 @@ def _parse_meta_block(line):
     if raw.startswith("{"):
         if _HAVE_YAML:
             data = yaml.safe_load(raw) or {}
-            return {str(k).lower(): v for k, v in data.items()} if isinstance(data, dict) else {}
+            # An unquoted date must stay text, as it does without PyYAML.
+            return ({str(k).lower(): v.isoformat() if hasattr(v, "isoformat") else v
+                     for k, v in data.items()} if isinstance(data, dict) else {})
         return _flow_mapping_fallback(raw)
     out = {}
     for part in raw.split(";"):
