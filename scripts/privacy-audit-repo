@@ -12,6 +12,12 @@ DENYLIST_PATH = File.join(ROOT, ".private/anonymization-denylist.txt")
 DEFAULT_REPORT_DIR = File.join(Dir.home, ".cache", "autoresearch-genealogy", "privacy-audits")
 REPORT_DIR = ENV.fetch("PRIVACY_AUDIT_REPORT_DIR", DEFAULT_REPORT_DIR)
 EXCLUDED_PATHS = ["LICENSE"].freeze
+# History is every ref except the fetched branches of `upstream`, the original
+# author's public repo: we do not publish those, and fetching them once blocked every
+# commit here (27 DEC 2026). An exclusion, not a list of what to scan, so that a new
+# branch, tag, stash or remote is scanned by default. A commit merged from upstream is
+# on our own branch, and is scanned. `--exclude` must come before `--all`.
+HISTORY_REFS = ["--exclude=refs/remotes/upstream/*", "--all"].freeze
 
 # Every string this script handles is UTF-8, regardless of the caller's locale.
 #
@@ -91,7 +97,7 @@ end
 def history_findings(terms)
   findings = []
   terms.each do |term|
-    output, status = run_git("log", "--all", "--format=%H %s", "-S#{term}", "--", ".", ":(exclude)LICENSE")
+    output, status = run_git("log", *HISTORY_REFS, "--format=%H %s", "-S#{term}", "--", ".", ":(exclude)LICENSE")
     unless [0, 1].include?(status)
         findings << { term_label: term_label(term), error: "git log failed: #{output.strip}" }
       next
@@ -381,6 +387,7 @@ def write_report(terms, head_findings, git_history_findings, id_findings,
   content << "- Reachable commits on current branch: #{log_count.strip}\n"
   content << "- Denylist terms checked: #{terms.length}\n"
   content << "- Excluded paths: #{EXCLUDED_PATHS.join(', ')}\n"
+  content << "- History scanned: every ref except the fetched branches of `upstream`\n"
   content << "- Identifier shapes checked: FamilySearch PID + WikiTree id (HEAD only)\n"
   content << "- Vault person ids (`P-` + six): #{vault_state}\n\n"
 

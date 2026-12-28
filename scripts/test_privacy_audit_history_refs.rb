@@ -1,0 +1,87 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+#
+# test_privacy_audit_history_refs.rb: which history the privacy audit reads.
+#
+#   ruby scripts/test_privacy_audit_history_refs.rb      (exit 0 = pass)
+#
+# Pinned: a private term in a fetched `upstream` branch is not a finding, because we do
+# not publish that branch. The same term in a local branch, a tag, a branch of any other
+# remote, or an upstream commit merged into our own branch still is. Each case runs the
+# real script in a scratch repo with an invented term.
+
+require "open3"
+require "tmpdir"
+require "fileutils"
+
+SCRIPT = File.join(__dir__, "privacy-audit-repo")
+TERM = "Zzyzxfamily"
+GIT_ENV = ENV.keys.grep(/\AGIT_/).to_h { |k| [k, nil] }.freeze # a hook's GIT_DIR must not leak in
+FAILURES = []
+
+def git(dir, *args)
+  out, status = Open3.capture2e(GIT_ENV, "git", "-C", dir, "-c", "user.name=t", "-c",
+                                "user.email=t@example.com", "-c", "commit.gpgsign=false", *args)
+  abort "git #{args.join(' ')}: #{out}" unless status.success?
+  out.strip
+end
+
+def commit(dir, text)
+  File.write(File.join(dir, "note.txt"), text)
+  git(dir, "add", "note.txt")
+  git(dir, "commit", "-qm", "note")
+end
+
+# A repo whose term was added and removed again on a side line of history. The block
+# decides which refs keep that line reachable.
+def audit
+  Dir.mktmpdir("privacy-refs-") do |dir|
+    FileUtils.mkdir_p([File.join(dir, "scripts"), File.join(dir, ".private")])
+    FileUtils.cp(SCRIPT, File.join(dir, "scripts"))
+    File.write(File.join(dir, ".private/anonymization-denylist.txt"), "#{TERM}\n")
+    File.write(File.join(dir, ".gitignore"), ".private/\n")
+    git(dir, "init", "-q", "-b", "main")
+    git(dir, "add", ".gitignore", "scripts")
+    commit(dir, "clean\n")
+    git(dir, "checkout", "-q", "-b", "side")
+    commit(dir, "#{TERM}\n")
+    commit(dir, "clean again\n")
+    side = git(dir, "rev-parse", "side")
+    git(dir, "checkout", "-q", "main")
+    git(dir, "branch", "-qD", "side")
+    yield dir, side
+    env = GIT_ENV.merge("AUTORESEARCH_VAULT" => nil,
+                        "PRIVACY_AUDIT_REPORT_DIR" => File.join(dir, ".private", "reports"))
+    _, status = Open3.capture2e(env, "ruby", File.join(dir, "scripts", "privacy-audit-repo"))
+    report = File.read(Dir[File.join(dir, ".private", "reports", "*.md")].first)
+    history = report[/## Reachable History Findings\n(.*?)\n## /m, 1].to_s
+    [status.success?, history.include?("sha256:")]
+  end
+end
+
+def check(desc, want_found, &setup)
+  passed, found = audit(&setup)
+  ok = found == want_found && passed == !want_found
+  puts format("  %-70s %s", desc, ok ? "ok" : "FAIL")
+  FAILURES << desc unless ok
+end
+
+puts "test_privacy_audit_history_refs.rb"
+check("a fetched upstream branch is not ours", false) do |dir, side|
+  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+end
+check("a local branch is scanned", true) { |dir, side| git(dir, "branch", "work", side) }
+check("a tag is scanned", true) { |dir, side| git(dir, "tag", "v1", side) }
+check("origin is scanned", true) do |dir, side|
+  git(dir, "update-ref", "refs/remotes/origin/main", side)
+end
+check("an unknown remote is scanned", true) do |dir, side|
+  git(dir, "update-ref", "refs/remotes/upstream-copy/main", side)
+end
+check("an upstream commit merged into our branch is scanned", true) do |dir, side|
+  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  git(dir, "merge", "-q", "--no-edit", side)
+end
+
+abort "\n#{FAILURES.length} FAILED" unless FAILURES.empty?
+puts "all passed"
