@@ -16,11 +16,21 @@ THE STEPS
               reading, so a verdict cannot claim words the reader did not see.
   --show / --list / --check-isolation
 
-WHAT THE READER GETS. The image, enlarged pieces of it, and a fixed instruction. It has no
+WHAT THE READER GETS. The image, enlarged pieces of it, a fixed instruction, a note about
+the source, and which entry to read. When the case has a crop, the whole page comes last. It has no
 tools, starts in an empty folder, and loads no project instructions, memory or settings. It
 is not told the names, the file name or the purpose. ONE KNOWN LEAK: Claude Code tells
 every process the account's email address. When that address resembles a surname in the
 case, the reading is stored with `hint: true` and says so; the address is not stored.
+
+SOURCE CONTEXT YES, THE ANSWER NO (operator ruling, 27 DEC 2026). The note says what kind of
+book it is, where, its language, its span of years and its columns. In a test of 13 records
+the note and the page together gave the most certain correct readings, and only the page
+stopped the reader from giving a faded row its neighbour's child. --prepare refuses a note
+or pointer that repeats a name in the case, the child's own dates, or an --identify detail:
+a detail the reader was told proves nothing when it comes back. The check compares words and
+figures. It cannot see a date spelled out or a hint in other words, so write with care.
+
 A subagent of the working session is NOT a substitute: measured 24 DEC 2026, one began
 with the family table in its context and another with the surname in its folder path.
 
@@ -45,6 +55,8 @@ Usage (AUTORESEARCH_VAULT set, or --vault):
         --image images/mill/birth-14.jpg [--crop 1800x900+200+1400] \\
         --record "1872 birth act 14, Mill parish" --locator fs:3:1:XXXX-XXXX \\
         --identify "birth date=3 MAR 1872" --identify "mother's age=28" \\
+        --source-note "Civil birth register in Italian, 1866 to 1880. Printed form." \\
+        --entry "the second of the two complete acts" \\
         [--child-as "Petrus"]      a form of the child's name the record may use
     edge_reading.py --read ER-0001
     edge_reading.py --compare ER-0001 --parent P-AAAAAA --named "Giovanni Example" \\
@@ -86,6 +98,7 @@ MIN_DETAILS = 2
 MODEL = "claude-opus-5-6"
 VIEW = 1500          # longest side of one picture sent to the reader
 MAX_TILES = 12       # more than this and the small writing is lost: crop first
+PAGE_VIEW = 2400     # longest side of the whole page, sent last when the case has a crop
 TIMEOUT = 600
 KINDS = ("case", "reading", "verdict")
 LOCATOR = re.compile(r"^[a-z][a-z0-9_-]*:\S+$")
@@ -107,6 +120,12 @@ Reply with one JSON object and nothing else:
  "transcription": "<full text>",
  "persons": [{"name": "", "role": "", "relation": "", "certain": true}],
  "illegible": ["<what could not be read, and where>"]}"""
+
+NOTE_TEXT = "About the source (this says nothing about who is in the entry): {}\n\n"
+ENTRY_TEXT = ("\n\nThe main entry is {} in the first picture. Ignore parts of other entries.")
+PAGE_TEXT = ("\n\nThe LAST picture is the whole page the entry came from. Use it only to compare "
+             "handwriting, headings and dates, and to see where the entry begins and ends. "
+             "Transcribe only the main entry.")
 
 
 class EdgeReadingError(Exception):
@@ -342,6 +361,24 @@ def make_views(source: str, crop: str | None, folder: str) -> list[str]:
     return views
 
 
+def page_view(source: str, folder: str) -> str:
+    """The whole page in one picture, for comparing handwriting and finding the entry."""
+    out = os.path.join(folder, "page.jpg")
+    done = subprocess.run(["magick", source + "[0]", "-auto-orient", "-strip", "-resize",
+                           f"{PAGE_VIEW}x{PAGE_VIEW}>", "-quality", "92", out],
+                          capture_output=True, text=True)
+    if done.returncode:
+        raise EdgeReadingError(f"magick: {done.stderr.strip()[:300]}")
+    return out
+
+
+def build_prompt(case: dict) -> str:
+    """Everything the reader is told in words. Cases from before 27 DEC 2026 have no note."""
+    return ((NOTE_TEXT.format(case["source_note"]) if case.get("source_note") else "") + PROMPT
+            + (ENTRY_TEXT.format(case["entry"]) if case.get("entry") else "")
+            + (PAGE_TEXT if case.get("crop") else ""))
+
+
 def call_reader(views: list[str], prompt: str, model: str) -> tuple[str, str]:
     """One isolated Claude process. Returns (its text, the model that answered)."""
     claude = shutil.which("claude")
@@ -429,6 +466,41 @@ def hinted(local: str, names) -> bool:
     return False
 
 
+# --- keeping the answer out of the note ---------------------------------------
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august",
+          "september", "october", "november", "december")
+# Words that describe any record, so an --identify value may share them with a note.
+COMMON = {"about", "after", "aged", "before", "born", "both", "child", "daughter", "died",
+          "father", "from", "husband", "mother", "named", "parents", "that", "their", "this",
+          "wife", "with", "year", "years"}
+PARTICLES = {"and", "dal", "del", "della", "der", "des", "the", "van", "von"}
+
+
+def months_in(text: str) -> set[str]:
+    """Months written with a capital, so that the verb "may" is not one."""
+    words = re.findall(r"\b[A-Z][A-Za-z]{2,8}\b", str(text))
+    return {m for w in words for m in MONTHS if w.lower() in (m, m[:3], m[:4])}
+
+
+def give_aways(text: str, names, details, dates=()) -> list[str]:
+    """What in `text` would tell the reader the answer: names, details or dates of the case."""
+    said = re.findall(r"\w+", fold(text))
+    found = []
+    for name in names:
+        for word in re.findall(r"[^\W\d_]{3,}", fold(name)):
+            if word in PARTICLES or word in SUFFIXES:
+                continue
+            if any(word == w or (min(len(word), len(w)) >= 4 and difflib.SequenceMatcher(
+                    None, word, w).ratio() >= 0.8) for w in said):
+                found.append(word)
+    for value in (*details, *dates):
+        for word in re.findall(r"\w+", fold(value)):
+            if word in said and (word.isdigit() or (len(word) >= 4 and word not in COMMON)):
+                found.append(word)
+        found += sorted(months_in(value) & months_in(text))
+    return list(dict.fromkeys(found))
+
+
 # --- commands -----------------------------------------------------------------
 def _people(vault):
     return {p.id: p for p in person_store.iter_people(vault) if p.id}
@@ -440,11 +512,15 @@ def _person(people, pid):
     return people[pid]
 
 
+def _id(token) -> str:
+    return str(token).strip().rstrip("?")
+
+
 def prepare(vault, args) -> dict:
     people = _people(vault)
     child = _person(people, args.child)
     parents = list(dict.fromkeys(args.parent))
-    linked = {str(t).strip().rstrip("?") for t in child.parents or []}
+    linked = {_id(t) for t in child.parents or []}
     for pid in (args.child, *parents):
         person = _person(people, pid)
         if person.life_status != "deceased":
@@ -459,6 +535,18 @@ def prepare(vault, args) -> dict:
     for label, value in identify.items():
         if any(fold(value) == fold(people[p].name) for p in parents):
             raise EdgeReadingError(f'"{label}" is a parent\'s name, which is what is being tested')
+    # The spouse and the parents' own dates are not under test, but naming them is a hint too.
+    kin = [_id(t) for t in child.spouse or []]
+    names = [people[p].name for p in (args.child, *parents, *linked, *kin) if p in people]
+    for flag, text in (("--source-note", args.source_note), ("--entry", args.entry)):
+        told = give_aways(text, [*names, *args.child_as], identify.values(),
+                          [d for d in (child.born, child.died) if d])
+        if told:
+            raise EdgeReadingError(
+                f"{flag} gives away {', '.join(told)}. The reader may be told about the source, "
+                "never who or when to expect. Reword it, giving the book's span of years and "
+                "not one date. If the note must say it, such as the parish, use another "
+                "--identify detail instead.")
     if not LOCATOR.match(args.locator):
         raise EdgeReadingError("--locator needs host:locator, for example fs:3:1:XXXX-XXXX")
     if args.crop and not re.fullmatch(r"\d+x\d+\+\d+\+\d+", args.crop):
@@ -490,6 +578,7 @@ def prepare(vault, args) -> dict:
         return {"kind": "case", "case": f"ER-{number:04d}", "child": args.child,
                 "parents": parents, "record": args.record, "locator": args.locator,
                 "image": rel, "sha256": sha, "identify": identify,
+                "source_note": args.source_note, "entry": args.entry,
                 **({"child_as": args.child_as} if args.child_as else {}),
                 **({"crop": args.crop} if args.crop else {}),
                 **({"again": args.again} if args.again else {})}
@@ -524,7 +613,10 @@ def read(vault, case_id, model) -> dict:
         if hashlib.sha256(fh.read()).hexdigest() != case["sha256"]:
             raise EdgeReadingError(f"{case['image']} has changed since the case was prepared")
     with tempfile.TemporaryDirectory(prefix="page-") as folder:
-        text, used = call_reader(make_views(source, case.get("crop"), folder), PROMPT, model)
+        views = make_views(source, case.get("crop"), folder)
+        if case.get("crop"):
+            views = [*views, page_view(source, folder)]
+        text, used = call_reader(views, build_prompt(case), model)
     result = parse_result(text)
     people = _people(vault)
     names = [people[p].name for p in (case["child"], *case["parents"]) if p in people]
@@ -578,7 +670,9 @@ def report(rows, case_id, people) -> str:
            f"  child: {name(case['child'])}"
            + (f", may appear as {' / '.join(case['child_as'])}" if case.get("child_as") else ""),
            "  written down beforehand: "
-           + "; ".join(f"{k} = {v}" for k, v in case["identify"].items())]
+           + "; ".join(f"{k} = {v}" for k, v in case["identify"].items()),
+           *(f"  the reader is told: {case[k]}" for k in ("source_note", "entry")
+             if case.get(k))]
     for r in readings_of(rows, case_id):
         res = r["result"]
         out += [f"  READING {r['reading']} ({r['model']}, {res['language']})",
@@ -627,6 +721,12 @@ def main(argv=None) -> int:
     ap.add_argument("--parent", action="append", default=[])
     ap.add_argument("--image", help="saved image, inside the vault")
     ap.add_argument("--crop", help="WIDTHxHEIGHT+X+Y: the one entry to read")
+    ap.add_argument("--source-note", metavar="TEXT",
+                    help="told to the reader: kind of book, place, language, span of years, "
+                         "columns. Never a name or a date of the case")
+    ap.add_argument("--entry", metavar="TEXT",
+                    help="told to the reader: which entry, by position, such as "
+                         "'the second complete row' or 'the whole act shown'")
     ap.add_argument("--record", help="the record in words")
     ap.add_argument("--locator", help="host:locator of the image")
     ap.add_argument("--identify", action="append", default=[], metavar="DETAIL=VALUE")
@@ -650,8 +750,10 @@ def main(argv=None) -> int:
     args.verdict = "named" if args.named else next(
         (w for w in VERDICTS[1:] if getattr(args, w)), None)
     if args.prepare and not (args.child and args.parent and args.image and args.record
-                             and args.locator):
-        ap.error("--prepare needs --child, --parent, --image, --record and --locator")
+                             and args.locator and (args.source_note or "").strip()
+                             and (args.entry or "").strip()):
+        ap.error("--prepare needs --child, --parent, --image, --record, --locator, "
+                 "--source-note and --entry")
     if bool(args.compare) != bool(args.verdict):
         ap.error("--compare goes with one of --named, --unclear, --different or --absent")
 

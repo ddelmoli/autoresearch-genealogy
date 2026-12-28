@@ -4,7 +4,9 @@
 What is pinned:
   1. the expectation is written down first, and refused for living people, unlinked
      parents, too few details, or a parent's name offered as a detail;
-  2. the reader is sent the image and a fixed text only, with no tools, in an empty folder;
+  2. the reader is sent the image, a fixed text, the source note and the entry pointer, with
+     no tools, in an empty folder; a crop also brings the whole page, last; a note or pointer
+     that gives away a name, a date or a detail of the case is refused;
   3. a `named` verdict must quote the reading, with certainty and two matching details;
   4. `unclear` earns one more reading; `different` blocks even when the other one agreed;
   5. a reader failure logs nothing;
@@ -52,6 +54,8 @@ def tree(kid_extra):
             + entry(LIVE, "Living Example", 4, f", parents: '[{KID}?]'", "living"))
 
 
+NOTE = "Civil birth register in Italian, 1866 to 1880. Printed form; parents may be aged."
+WHERE = "the second complete act"
 BOTH = f", parents: '[{DAD}?, {MUM}?]', spouse: '[{WIFE}?]'"
 
 
@@ -92,9 +96,10 @@ class Vault:
         return code, out.getvalue()
 
     def prepare(self, *more, child=KID, parents=(DAD, MUM), image="one.png",
-                identify=("birth date=3 MAR 1872", "father's age=28")):
+                identify=("birth date=3 MAR 1872", "father's age=28"),
+                note=NOTE, where=WHERE):
         args = ["--prepare", "--child", child, "--image", image, "--record", "1872 birth act",
-                "--locator", "fs:3:1:XXXX-XXXX"]
+                "--locator", "fs:3:1:XXXX-XXXX", "--source-note", note, "--entry", where]
         for p in parents:
             args += ["--parent", p]
         for i in identify:
@@ -155,6 +160,52 @@ with vault() as v:
     check(v.prepare()[0] == 0 and not v.passes(), "a prepared case alone passes nobody")
     check(v.prepare()[0] == 2, "the same image cannot be tried again without a reason")
     check(v.prepare("--again", "bad crop")[0] == 0, "with a reason it can")
+
+print("== the note may describe the source, never the answer")
+with vault() as v:
+    def refused(label, **kw):
+        code, text = v.prepare(**kw)
+        check(code == 2 and "gives away" in text, label)
+    refused("the child's name", note="Register naming Pietro.")
+    refused("a close spelling of a parent's name", note="Register naming Giovani.")
+    refused("the spouse's name", note="Later wife Rosa in the margin.")
+    refused("a name in the pointer", where="the act of Placeholder")
+    refused("the expected year", note="Births of 1872.")
+    refused("the expected month", note="Births for March.")
+    refused("an expected figure", where="the act with 28 in it")
+    refused("a detail of the case", note="Register of Milltown parish.",
+            identify=("birth date=3 MAR 1872", "place=Milltown"))
+    code, text = v.run("--prepare", "--child", KID, "--parent", DAD, "--image", "one.png",
+                       "--record", "x", "--locator", "fs:3:1:X", "--identify", "a=1",
+                       "--identify", "b=2")
+    check(code == 2 and "--source-note" in text, "the note and pointer are required")
+    check(not os.path.exists(os.path.join(v.path, E.LOG_NAME)), "none of those wrote anything")
+    code, text = v.prepare(note=NOTE + " Kept at Milltown.")
+    check(code == 0 and "told: " + NOTE in text and WHERE in text,
+          "a plain note passes, and the case shows what the reader is told")
+check(E.give_aways("Parts of others may show.", [], ["4 MAY 1880"]) == [],
+      "the verb may is not a month")
+old = {"identify": {}}
+check(E.build_prompt(old) == E.PROMPT, "a case from before the note is read as it was")
+
+print("== the whole page")
+with vault() as v:
+    v.prepare("--crop", "100x100+0+0")
+    seen, saved = [], (E.make_views, E.page_view, E.call_reader, E.account_local_part)
+    E.make_views, E.page_view = (lambda *a: ["entry"]), (lambda *a: "page")
+    E.call_reader = lambda views, prompt, model: (
+        seen.append((views, prompt)) or (json.dumps(reading()), "m"))
+    E.account_local_part = lambda: ""
+    try:
+        v.run("--read", "ER-0001")
+        v.prepare("--again", "whole image")
+        v.run("--read", "ER-0002")
+    finally:
+        E.make_views, E.page_view, E.call_reader, E.account_local_part = saved
+    check(seen[0][0] == ["entry", "page"] and "LAST picture" in seen[0][1],
+          "a crop brings the whole page, last, and says what it is for")
+    check(seen[1][0] == ["entry"] and "LAST picture" not in seen[1][1],
+          "without a crop the image already is the page")
 
 print("== comparing")
 with vault() as v:
@@ -291,6 +342,7 @@ with vault() as v, tempfile.TemporaryDirectory() as tools:
         check(not any(w in blob for w in ("Example", "Giovanni", "Pietro", "one.png", "birth act",
                                           KID, DAD, v.path)),
               "no name, id, file name or record description is sent")
+        check(NOTE in sent and WHERE in sent, "the source note and the pointer are sent")
     finally:
         os.environ["PATH"], E.make_views = saved, views
 

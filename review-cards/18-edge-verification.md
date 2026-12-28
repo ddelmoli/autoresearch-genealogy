@@ -6,6 +6,7 @@ Prompt: [18 Edge Verification](../prompts/18-edge-verification.md)
 
 - Each resolved edge says which surface confirmed it, and on what date.
 - Each cleared PARENT edge has a passing case in `edge_readings.jsonl`, committed with it.
+- The source note in that case describes the book and would fit any entry in it.
 - Edges that cannot be confirmed keep their `?` and gain a written reason.
 - The unverified count falls toward a stated floor, not toward zero.
 - CONTRADICTED edges are raised as questions, not corrected in place.
@@ -15,6 +16,7 @@ Prompt: [18 Edge Verification](../prompts/18-edge-verification.md)
 
 - The `?` count drops sharply in one pass.
 - A `?` was stripped because a tree agreed, with no record behind it.
+- A source note or entry pointer hints at who or when the reader should find.
 - A `?` that recorded a *scholarly doubt* was removed as if it meant "not yet checked".
 - An absent relative is reported as a disproof rather than a gap in the source.
 - The floor is described as zero, which would mean every edge is confirmable.

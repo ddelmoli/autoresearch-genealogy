@@ -931,3 +931,37 @@ public tree, where it is other people's problem too.
 ⭐ So the family is three: **a result card's date range is a waypoint label; a transcription is not
 the record; a collection title is not the record.** In each case the cheap surface is metadata about
 a container, and the record's own fields are one click further in.
+
+## The blind reader is told about the source
+
+**Ruling, 27 DEC 2026.** The reader of 24 DEC 2026 was sent the image and nothing else. The
+operator observed that a person reading an old register brings the place, the period and the
+rest of the page to it, and that an AI given a bare crop is being asked for less than that.
+
+**Measured the same day**, one model, 13 records from 1603 to 1892 in five languages, each read
+two or three times per version, with no family name given to any version:
+
+| Version | Six clean records, sure and correct | The same six, shrunk and faded | Seven naturally hard pages |
+|---|---|---|---|
+| entry alone | 91% | 33% | 77% |
+| with a source note | 93% | 40% | 80% |
+| with the whole page | not run | not run | 81% |
+| with both | 95% | 59% | 85% |
+
+Three things the averages hide:
+
+- **The page prevents the error that matters most here.** In one faded register, every reading
+  without the page (six of six) gave a couple the child of the row above, usually marked
+  certain. A pointer to the right row did not help (four of four wrong). With the note and the
+  page, three of three named the right child.
+- **On the naturally hard pages, context mostly removed doubt.** Counting readings marked
+  doubtful, every version was about 90% correct. No wrong name was found marked certain.
+- **A crop showing several lines needs a pointer.** Without one the reader often transcribed
+  the neighbour of the entry that was wanted.
+
+**Limits.** A small test. The fading was artificial, two of the seven hard pages carried nearly
+all the gain there, and some answer keys rested on earlier readings of the same images.
+
+**Why the note is screened.** A detail the reader was told proves nothing when it comes back.
+So a parish named in the note cannot also be an `--identify` detail, and the note gives the
+book's span of years, never the expected one.
