@@ -10,6 +10,13 @@ Run:
 scripts/validate-repo
 ```
 
+If you changed anything in `scripts/`, also run every test. The first time, create the environment with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+python3 scripts/run_tests.py
+```
+
 The validator checks:
 - Numbered prompt structure and `Inputs To Replace` sections
 - Vault-template YAML frontmatter

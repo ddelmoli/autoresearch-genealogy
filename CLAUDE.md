@@ -50,6 +50,7 @@ Each numbered prompt must include an `Inputs To Replace` section before `## Auto
 - Every prompt must include all 7 fields (Goal, Metric, Direction, Verify, Guard, Iterations, Protocol).
 - Vault templates must have valid YAML frontmatter.
 - Run `scripts/validate-repo` before submitting.
+- **Before pushing a change to `scripts/` or its tests, run `python3 scripts/run_tests.py`** (about 10 seconds). It runs every test as GitHub does, with no vault, both with and without PyYAML. "NOT COVERED" is not a pass: run `uv sync`.
 - Test prompts end-to-end when behavior changes.
 - Never commit vault content. `scripts/privacy-audit-repo` must report `ok`; the pre-commit hook enforces it. See CONTRIBUTING.md "The framework/private boundary".
 
