@@ -151,8 +151,8 @@ Copy-paste prompt (fill the placeholders):
 Run the research iterations for this session. Every command runs with
 AUTORESEARCH_VAULT="[VAULT_PATH]".
 
-ORDER: (a) THE QUESTION SLICE, (b) THE BIOGRAPHY SLICE, both described under ONCE
-PER SITTING below; (c) steps 1-5, repeated [ITERATIONS] times; (d) THE
+ORDER: (a) THE QUESTION SLICE, (b) THE BIOGRAPHY SLICE and THE LINK SAMPLE, all
+described under ONCE PER SITTING below; (c) steps 1-5, repeated [ITERATIONS] times; (d) THE
 PROFILE-REVIEW SLICE. My go-ahead at the end of phase 1 covers all four. Do not
 pause between them to ask whether to start the next one. Commit as you go.
 
@@ -439,6 +439,20 @@ whichever lanes were drawn:
      ! The draw ranks direct ancestors first, entries that already cite sources before
      uncited ones, then the fewest writable facets (dates, family); a missing PARENT is
      EXPAND's gap, not this slice's.
+   - THE LINK SAMPLE (added 28 DEC 2026, operator), in a vault that has asked for it:
+       python3 scripts/link_sample.py --session <N> --draw
+     Open each link it prints as a normal page in the signed-in browser, one at a
+     time, compare it with the citation, and record what you saw:
+       python3 scripts/link_sample.py --session <N> --record <link> \
+         --outcome works|dead|different|refused --note "<what the page showed>"
+     ! `dead` needs FamilySearch's own "not found" page. A sign-in page, a human
+     check, an error or a restricted record is `refused`: it is not counted, and the
+     link comes back next sitting. If FamilySearch refuses a page, stop and record
+     the rest as `refused`.
+     ! Do not swap a link for an easier one, and do not check extra links in bulk.
+     ! A `dead` or `different` link is also a fault in that person's citation. Find
+     the record again from its description, or open a question.
+     When the script says COMPLETE, give me its result line and ask what to do next.
    - NOT here: the Research_Log row and the Handoff close block. Those are one
      per sitting and belong to 24-session-close.
 

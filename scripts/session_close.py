@@ -35,6 +35,9 @@ STEPS, IN ORDER
   2c. biography with --session N, bio_slice.check(): FAIL if the biography slice was
                 not drawn or a drawn entry is unrecorded; CHECK if nothing was written.
                 Added 22 SEP 2026 (operator): no lane's unit credited writing a life.
+  2d. links     with --session N, link_sample.check(): FAIL if this sitting's random
+                FamilySearch links were not drawn or not recorded. Only in a vault
+                that asks for the sample; it ends when the target is read.
   3. log        with --log SLUG --summary "...", append the Research_Log session
                 index row via log_session.py (NEVER the Edit tool on that file).
   4. lint       handoff_lint.py --quiet — the close-block template check.
@@ -196,6 +199,19 @@ def main(argv=None):
     else:
         report.append(("biography", "SKIP",
                        "no --session; the biography slice cannot be checked (pass --session N)"))
+
+    # 2d. The FamilySearch link sample (operator, 28 DEC 2026). Off unless the vault asks.
+    if a.session is not None:
+        import link_sample as ls  # noqa: E402
+        try:
+            code, msg = ls.check(vault, a.session)
+        except ls.LinkSampleError as exc:
+            code, msg = 1, str(exc)
+        report.append(("links", {None: "SKIP", 0: "PASS", 1: "FAIL"}[code], msg))
+        failed |= code == 1
+    else:
+        report.append(("links", "SKIP",
+                       "no --session; the link sample cannot be checked (pass --session N)"))
 
     # 3. Research_Log index row.
     if reclose and a.log and a.summary:

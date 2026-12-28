@@ -77,6 +77,10 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
      (bio_slice.check): FAIL if the slice was not drawn or a drawn entry is
      unrecorded; CHECK if nothing was written. Report biographies written and
      facets gained in WHAT MOVED.
+   - With --session N the close also runs the LINK SAMPLE gate
+     (link_sample.check): FAIL if this sitting's links were not drawn or not
+     recorded; SKIP in a vault that has not asked for the sample. Report its
+     result line in WHAT MOVED.
    - --next-plan runs scripts/session_plan.py AFTER the outcome is recorded, so
      the pending draw it registers is the NEXT session's and survives. ! Running
      the plan BEFORE the close command instead wipes that draw: --record clears

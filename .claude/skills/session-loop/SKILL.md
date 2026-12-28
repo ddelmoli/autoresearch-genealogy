@@ -179,6 +179,22 @@ python3 scripts/bio_slice.py --heartbeat                      # BIO_COMPLETE + w
 - The close command FAILS if the slice was not drawn or not recorded, and warns when
   nothing was written.
 
+## The FamilySearch link sample (each sitting until its target, since 28 DEC 2026)
+
+Only in a vault with a `link_sample` block in `.maintenance.json`. It measures how many
+cited FamilySearch links have died, from a few random links a sitting:
+
+```bash
+python3 scripts/link_sample.py --session N --draw
+python3 scripts/link_sample.py --session N --record fs:1:1:XXXX-XXX --outcome works --note "..."
+python3 scripts/link_sample.py --report
+```
+
+- Open each link as a normal page, one at a time. The script never contacts FamilySearch.
+- **works / dead / different** are readings. **refused** (sign-in, human check, error,
+  restricted) is not, and the link comes back next sitting.
+- At the target it draws nothing more. Give the operator the result and let them decide.
+
 ## The link review (before recording or committing, since 24 DEC 2026)
 
 Whenever the work wired a new `parents` edge, dropped the `?` from one, or raised an
