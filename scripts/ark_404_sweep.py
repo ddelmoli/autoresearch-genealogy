@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Test whether each cited FamilySearch ARK still resolves — headless, resumable.
+"""Test whether each cited record address on ONE host still resolves: headless, resumable.
+
+RETIRED FOR FAMILYSEARCH (operator ruling 22 DEC 2026, applied here 28 DEC 2026). The
+script refuses any familysearch.org address before it sends anything. FamilySearch is read
+on its own pages, one at a time (CLAUDE.method.md, integrity rule 8), and no scripted
+sweep of it is allowed unless FamilySearch gives permission. For another host, read its
+terms first, then give the address and the wording of its "not found" page.
+
+What follows is how the FamilySearch version worked and why it failed. It is kept because
+the control pattern came from it.
 
 [[Open_Questions]] Q275. Built 14 AUG 2026 after a hand-driven browser sweep was found
 to be **silently faking clean results**.
@@ -38,17 +47,15 @@ pair disagreed with expectation and the run aborted before writing a single row.
 ⛔ ** DO NOT "FIX" THIS BY EVADING THE BOT PROTECTION. ** Spoofing a user agent, driving a
 stealth-patched browser or solving the challenge is out of bounds — the host is
 deliberately refusing automated access, and this vault has no business working around
-that. If FamilySearch ARKs must be swept at scale, the routes are: ask FamilySearch for
-API access, or run the sweep through the operator's OWN signed-in browser at a human pace.
+that. The one route to a sweep at scale is to ask FamilySearch for permission.
 
 ** WHAT IT IS STILL GOOD FOR. ** The control-gated harness is host-agnostic. It runs
 unchanged against any host that does not bot-block (Antenati, archive.org, metryki), and
-the dead/live control pattern is the reusable part: point it at a different `--list` and
-supply a control pair for that host.
+the dead/live control pattern is the reusable part: give `--url-prefix`, `--dead-text`, a
+`--list` and a control pair for that host.
 
 ** AUTH. ** Nothing here signs in and nothing here handles credentials. The test only
-distinguishes *"FamilySearch's 404 page"* from *"anything else"*, which does not require
-being logged in — a signed-out record page is still not the 404 page. It runs in a
+distinguishes *"the host's not-found page"* from *"anything else"*. It runs in a
 throwaway `--user-data-dir` so it cannot touch the operator's own Chrome profile or
 session.
 
@@ -57,13 +64,15 @@ skipped on restart, so the job can be killed and resumed. Progress goes to stder
 
 Usage
 -----
-    python3 scripts/ark_404_sweep.py --flagged \\
-        --control-dead 1:1:XXXX-XXX --control-live 1:1:YYYY-YYY --out sweep.csv
+    python3 scripts/ark_404_sweep.py --list ids.txt \\
+        --url-prefix https://archive.example.org/record/ --dead-text "page not found" \\
+        --control-dead ID-KNOWN-DEAD --control-live ID-KNOWN-LIVE --out sweep.csv
 
-    # --list arks.txt instead of --flagged for an arbitrary population;
+    # each id is added to the end of --url-prefix exactly as written;
     # --limit 50 for a short calibration run before committing to the whole thing.
 
-Exit status is 2 if a control failed (results still usable up to that point), else 0.
+Exit status is 2 if a control failed (results still usable up to that point)
+or the host is refused, else 0.
 """
 import argparse
 import csv
@@ -72,6 +81,7 @@ import re
 import subprocess
 import sys
 import time
+from urllib.parse import urlsplit
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
@@ -79,24 +89,38 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # is a real record identifier — a pointer to a real person — and this is the PUBLIC repo,
 # so committing one publishes it. (The pre-commit PII audit blocked exactly that when this
 # file first carried them; the guard was right.) Pass your own with --control-dead and
-# --control-live, e.g. `--control-dead 1:1:XXXX-XXX --control-live 1:1:YYYY-YYY`, and keep
-# the pair in your vault's notes rather than here.
+# --control-live, and keep the pair in your vault's notes rather than here.
 
-NOT_FOUND_RE = re.compile(r"this is unexpected|can't seem to find", re.I)
 TAG_RE = re.compile(r"<[^>]+>")
 
 
-def render(ark, budget_ms, timeout_s, profile):
+def refused_host(url):
+    """Why this address may not be swept, or None. Read on the host, not on the text."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").rstrip(".").lower()
+    if parts.scheme not in ("http", "https") or not host:
+        return "give a full http or https address"
+    if host == "familysearch.org" or host.endswith(".familysearch.org"):
+        return ("FamilySearch is retired here: read it on its own pages, one at a time "
+                "(CLAUDE.method.md, integrity rule 8)")
+    return None
+
+
+def render(ark, args):
     """Return (verdict, dom_bytes). verdict is 'dead' | 'live' | 'error'."""
+    url = args.url_prefix + ark
+    why = refused_host(url)
+    if why:
+        raise ValueError(why)
     cmd = [
         CHROME, "--headless=new", "--disable-gpu", "--no-sandbox",
         "--disable-extensions", "--disable-background-networking",
-        "--user-data-dir=" + profile,
-        "--virtual-time-budget=%d" % budget_ms,
-        "--dump-dom", "https://www.familysearch.org/ark:/61903/" + ark,
+        "--user-data-dir=" + args.profile,
+        "--virtual-time-budget=%d" % args.budget,
+        "--dump-dom", url,
     ]
     try:
-        p = subprocess.run(cmd, capture_output=True, timeout=timeout_s)
+        p = subprocess.run(cmd, capture_output=True, timeout=args.timeout)
     except subprocess.TimeoutExpired:
         return "error", 0
     dom = p.stdout.decode("utf-8", "replace")
@@ -104,13 +128,13 @@ def render(ark, budget_ms, timeout_s, profile):
         # Too short to be either page: a crash or a blocked launch, NOT a pass.
         return "error", len(dom)
     text = TAG_RE.sub(" ", dom)
-    return ("dead" if NOT_FOUND_RE.search(text) else "live"), len(dom)
+    return ("dead" if args.dead_text.lower() in text.lower() else "live"), len(dom)
 
 
 def check_controls(args):
     """Both controls must behave. Returns True on success."""
-    bad, _ = render(args.control_dead, args.budget, args.timeout, args.profile)
-    good, _ = render(args.control_live, args.budget, args.timeout, args.profile)
+    bad, _ = render(args.control_dead, args)
+    good, _ = render(args.control_live, args)
     ok = (bad == "dead" and good == "live")
     if not ok:
         sys.stderr.write(
@@ -119,26 +143,13 @@ def check_controls(args):
     return ok
 
 
-def load_flagged(vault_arg):
-    """The Q275 population: entries capped at 24 or marked 'representative listed'."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import harvest_sources as h
-    import vault_config
-    v = vault_config.resolve_vault(vault_arg)
-    toks = set()
-    for _p, ents in h.entry_blocks_with_ids(v).items():
-        for _vid, _name, _li, body in ents:
-            locs = h.record_locators(body)
-            if len(locs) == 24 or "representative listed" in body:
-                toks |= {x[3:] for x in locs if x.startswith("fs:1:1:")}
-    return sorted(toks)
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--list", help="file of ARK ids, one per line (with or without 1:1:)")
-    ap.add_argument("--flagged", action="store_true", help="sweep the Q275 population")
-    ap.add_argument("--vault")
+    ap.add_argument("--list", required=True, help="file of record ids, one per line")
+    ap.add_argument("--url-prefix", required=True,
+                    help="address each id is added to. familysearch.org is refused.")
+    ap.add_argument("--dead-text", required=True,
+                    help="wording found only on this host's not-found page")
     ap.add_argument("--out", default="ark_404_sweep.csv")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--budget", type=int, default=8000, help="virtual time budget, ms")
@@ -152,14 +163,14 @@ def main():
     ap.add_argument("--profile", default="/tmp/ark404-profile")
     args = ap.parse_args()
 
-    if args.flagged:
-        arks = load_flagged(args.vault)
-    elif args.list:
-        with open(args.list) as fh:
-            arks = [l.strip() for l in fh if l.strip()]
-    else:
-        ap.error("give --list or --flagged")
-    arks = [a if a.startswith("1:1:") else "1:1:" + a for a in arks]
+    why = refused_host(args.url_prefix)
+    if why:
+        sys.stderr.write("REFUSED: %s\n" % why)
+        return 2
+    if not args.dead_text.strip():
+        ap.error("--dead-text is empty")
+    with open(args.list) as fh:
+        arks = [l.strip() for l in fh if l.strip()]
 
     done = {}
     if os.path.exists(args.out):
@@ -198,7 +209,7 @@ def main():
                 fh.close()
                 return 2
             sys.stderr.write("  [controls still good at %d]\n" % i)
-        verdict, nbytes = render(ark, args.budget, args.timeout, args.profile)
+        verdict, nbytes = render(ark, args)
         w.writerow([ark, verdict, nbytes, int(time.time())])
         fh.flush()
         if verdict == "dead":

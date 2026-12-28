@@ -57,6 +57,13 @@ Immigration and naturalization records are among the most valuable sources for f
 
 **Post-1906 manifests are extremely valuable** because they list the specific city of birth in the old country, not just the country name.
 
+### Marks and Extra Pages on a Manifest
+
+- **Look at the end of the ship's list.** From 1903, New York filed its Records of Detained Aliens and Records of Aliens Held for Special Inquiry there. A detained passenger can have a second entry on those pages. Only New York and Philadelphia have such records, and only for some years. (Checked 2026-12-28: https://www.jewishgen.org/infofiles/manifests/left/)
+- **"X" in the left margin does not give a reason.** "X", "D" or "Held" can mean a short detention or a hearing. "S.I." or "B.S.I." means the person was held for a hearing. (Checked 2026-12-28, same page)
+- **A crossed-out name may never have sailed.** It can also be a duplicate entry, or someone who left the ship at another port. Look for "N.O.B." (not on board), "did not sail" or "not shipped" in the margin, then look for a later voyage. (Checked 2026-12-28: https://www.archives.gov/research/immigration/passenger-manifest-annotations)
+- **Unchecked**: Infants may sit on rows without a number, so read every row and do not count by number alone.
+
 ## Departure (Emigration) Records
 
 US arrival manifests were transcribed from passenger lists prepared at the port of *departure*. The departure-side record is often cleaner than the garbled arrival index and preserves the original European spelling of the name — use it to recover the correct name, then re-search the arrival manifest with it.

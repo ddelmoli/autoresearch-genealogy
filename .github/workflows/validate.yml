@@ -17,7 +17,9 @@ jobs:
           ruby-version: "3.2"
 
       - name: Validate repository
-        run: scripts/validate-repo
+        run: |
+          scripts/validate-repo
+          ruby scripts/test_leak_patterns.rb
 
       # The Python test modules are self-contained (stdlib only — PyYAML is
       # optional everywhere it is imported) and build their own temp vaults, so

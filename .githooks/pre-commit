@@ -16,6 +16,7 @@
 #   3. record IDENTIFIERS — FamilySearch PID and WikiTree id shapes. An
 #      external id is a POINTER to a name: paste it into the site and you get
 #      the person, so it discloses an ancestor while passing a name-only scan.
+#   4. passwords, access keys, email addresses and local paths (leak_patterns.rb)
 #
 # It reads working-tree content for index-listed files, so it sees what you are
 # about to commit rather than what HEAD already has.
@@ -43,7 +44,7 @@ fi
 # and keeps the hook correct if it is ever copied to an older toolkit.
 export LANG="${LANG:-en_US.UTF-8}"
 
-echo "[pre-commit] framework repo — running PII audit (names at HEAD + in history, record identifiers)..."
+echo "[pre-commit] framework repo — running PII audit (names at HEAD + in history, record identifiers, leaks)..."
 OUT="$("$AUDIT" 2>&1)"
 STATUS=$?
 

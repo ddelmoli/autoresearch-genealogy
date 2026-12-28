@@ -88,7 +88,9 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
         Yad Vashem.
    e. NEWSPAPERS AND OBITUARIES (obituaries COUNT as records, ruling of 01 AUG
       2026), city directories, and the operator's library surfaces: HeritageQuest,
-      Fold3, Internet Archive, OpenAthens.
+      Fold3, Internet Archive, OpenAthens. For US papers, directories and maps,
+      read archives/usa-newspapers.md first: most towns are not covered by any
+      one site, and an empty result there says little.
    f. FOLLOW EVERY LINK TO A PRIMARY SOURCE. An index entry is a pointer; the
       IMAGE is the record. A source's "Web Page (Link to the Record)" field often
       holds a direct archive ARK, and the surrounding fascicolo frequently answers

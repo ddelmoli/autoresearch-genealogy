@@ -65,6 +65,12 @@ For records predating state registration, the county clerk or recorder of deeds 
 - **Unchecked**: Contributors sometimes add scans of death certificates, clippings or register pages among a memorial's photos. Open every photo, and check that a scan is a real record and not a typed family sheet.
 - A memorial page with no photograph is a contributor's claim, not a record.
 
+### Pennsylvania Death Indices (State Archives)
+- **URL**: https://www.pa.gov/agencies/phmc/pa-state-archives/research-online/vital-statistics-records/death-indices
+- **Coverage**: Yearly indexes from 1906, as PDF files split by the first letters of the surname (Checked 2026-12-28)
+- **Use**: They give the certificate number needed to find or order the death certificate. Certificates open to the public after 50 years. (Checked 2026-12-28)
+- **Unchecked**: Indexes for about 1920 to 1951 may be arranged by Soundex code and not by spelling. Read the note for the year before you decide a name is missing.
+
 ### Social Security NUMIDENT
 **Unchecked**: The public NUMIDENT files are reported to stop at deaths in 2007. For a later death, use another source.
 

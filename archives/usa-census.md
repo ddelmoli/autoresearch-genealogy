@@ -64,6 +64,19 @@ The 1890 census was almost entirely destroyed in a 1921 fire at the Commerce Dep
 ### Soundex Indexes
 Many censuses have Soundex indexes (coded by sound rather than exact spelling). Soundex encodes a surname as one letter plus three digits. This helps find families even when names are misspelled.
 
+**The original Soundex card indexes do not cover everyone.** If a household falls outside the index, its absence means nothing, and the community has to be read line by line:
+
+| Census | Who is in the Soundex |
+|---|---|
+| 1880 | Only families with a child aged 10 or under |
+| 1900 and 1920 | All states |
+| 1910 | 21 states: AL, AR, CA, FL, GA, IL, KS, KY, LA, MI, MS, MO, NC, OH, OK, PA, SC, TN, TX, VA, WV |
+| 1930 | AL, AR, FL, GA, LA, MS, NC, SC, TN and VA, plus seven counties each in KY and WV |
+
+Within a code, the cards run in order of first name, usually the head of household's. (Checked 2026-12-28 against the National Archives: https://www.archives.gov/research/census/using-microfilm-catalogs)
+
+These limits apply to the Soundex cards on film. The name indexes on FamilySearch and Ancestry were made separately.
+
 ### Enumeration Districts
 If you know where your ancestor lived (city and approximate address), you can browse census records by enumeration district even without finding them in the name index. This is useful when the index has errors.
 
@@ -77,6 +90,9 @@ Six people on each 1950 sheet fell on a line marked "Sample". They were asked mo
 - **The person on the last sample line, if 14 or over**: previous job, whether married more than once, years since the last marriage, widowhood, divorce or separation, and for women who had married, the number of children ever borne.
 
 (Checked 2026-12-24 against the National Archives list, https://1950census.archives.gov/howto/questions-asked.html)
+
+### 1925 Iowa State Census
+This state census asked for the names of both parents, **including the mother's maiden name**. Each person's answers fill 71 columns in 11 sections, so read every section, not only the first page. (Checked 2026-12-28: https://www.iagenweb.org/warren/census/1925census/explanation1925.html, a volunteer county site)
 
 ### Boarders, Lodgers, and Servants
 Non-family members living in a household are listed in the census. These may include recently arrived immigrants staying with relatives, hired help, or elderly parents.

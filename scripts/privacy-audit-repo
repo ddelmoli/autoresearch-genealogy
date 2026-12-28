@@ -6,6 +6,7 @@ require "English"
 require "digest"
 require "json"
 require "time"
+require_relative "leak_patterns"
 
 ROOT = File.expand_path("..", __dir__)
 DENYLIST_PATH = File.join(ROOT, ".private/anonymization-denylist.txt")
@@ -372,8 +373,16 @@ def identifier_findings
   findings
 end
 
+# Passwords, access keys, email addresses and local paths (28 DEC 2026). Rules and limits
+# are in leak_patterns.rb, which validate-repo also loads.
+def leak_findings
+  tracked_text_files.reject { |path| EXCLUDED_PATHS.include?(path) }.flat_map do |path|
+    LeakPatterns.findings(path, read_text(File.join(ROOT, path)))
+  end
+end
+
 def write_report(terms, head_findings, git_history_findings, id_findings,
-                 vault_id_findings, vault_state)
+                 vault_id_findings, vault_state, leaks)
   FileUtils.mkdir_p(REPORT_DIR)
   timestamp = Time.now.utc.strftime("%Y-%m-%d-%H%M%S")
   path = File.join(REPORT_DIR, "#{timestamp}.md")
@@ -446,9 +455,18 @@ def write_report(terms, head_findings, git_history_findings, id_findings,
     content << "\n"
   end
 
+  content << "## Leak Findings (HEAD only)\n\n"
+  content << "Passwords, access keys, email addresses and local paths. The text is not repeated.\n\n"
+  if leaks.empty?
+    content << "None.\n\n"
+  else
+    leaks.each { |f| content << "- #{f[:kind]} in `#{f[:path]}` line #{f[:line]}\n" }
+    content << "\n"
+  end
+
   content << "## Result\n\n"
   content << if head_findings.empty? && git_history_findings.empty? && id_findings.empty? &&
-                vault_id_findings.empty? && !vault_state.start_with?("BLIND")
+                vault_id_findings.empty? && leaks.empty? && !vault_state.start_with?("BLIND")
                "PASS\n"
              else
                "FAIL\n"
@@ -462,6 +480,7 @@ terms = load_terms
 head_findings = current_head_findings(terms)
 git_history_findings = history_findings(terms)
 id_findings = identifier_findings
+leaks = leak_findings
 
 dir, source = vault_dir
 if dir
@@ -476,16 +495,17 @@ end
 vault_blind = vault_state.start_with?("BLIND")
 
 report_path = write_report(terms, head_findings, git_history_findings, id_findings,
-                           vault_findings, vault_state)
+                           vault_findings, vault_state, leaks)
 
 if head_findings.empty? && git_history_findings.empty? && id_findings.empty? &&
-   vault_findings.empty? && !vault_blind
+   vault_findings.empty? && leaks.empty? && !vault_blind
   puts "privacy-audit-repo: ok"
   puts "report: #{report_path}"
 else
   groups = head_findings.length + git_history_findings.length + id_findings.length +
-           vault_findings.length
+           vault_findings.length + leaks.length
   warn "privacy-audit-repo: #{groups} finding group(s)"
+  leaks.each { |f| warn "privacy-audit-repo: #{f[:kind]} in #{f[:path]} line #{f[:line]}" }
   warn "privacy-audit-repo: vault person-id check #{vault_state}" if vault_blind
   warn "report: #{report_path}"
   exit 1

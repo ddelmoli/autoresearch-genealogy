@@ -28,6 +28,7 @@ Colonial American records are fragmentary but certain record types survive well.
 - **Coverage**: Published county histories, genealogies, and compiled records
 - **Cost**: Free
 - **Note**: In-copyright digitized genealogies that aren't fully readable can often be **borrowed** through the Open Library (https://openlibrary.org) with a free account.
+- **A failed search inside a lending book is not a negative.** On 2026-12-28 we sent the same word search to three Internet Archive books. The freely readable one returned matches. Both lending books returned "Item not available". A script or a hurried reader can mistake that for no matches. Borrow the book and search it again, or read its printed index. (Checked 2026-12-28 through the direct search address; the search box on the book page was not tested)
 - **AI accessibility**: AI-searchable and AI-readable
 
 ### DAR (Daughters of the American Revolution)

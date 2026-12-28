@@ -37,7 +37,7 @@ end
 def audit
   Dir.mktmpdir("privacy-refs-") do |dir|
     FileUtils.mkdir_p([File.join(dir, "scripts"), File.join(dir, ".private")])
-    FileUtils.cp(SCRIPT, File.join(dir, "scripts"))
+    FileUtils.cp([SCRIPT, File.join(__dir__, "leak_patterns.rb")], File.join(dir, "scripts"))
     File.write(File.join(dir, ".private/anonymization-denylist.txt"), "#{TERM}\n")
     File.write(File.join(dir, ".gitignore"), ".private/\n")
     git(dir, "init", "-q", "-b", "main")

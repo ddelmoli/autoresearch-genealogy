@@ -38,6 +38,7 @@ Country and region-specific guides for accessing genealogical records. Each guid
 | [usa-immigration.md](usa-immigration.md) | USA (immigration) | Ellis Island, Castle Garden, USCIS |
 | [usa-census.md](usa-census.md) | USA (census) | FamilySearch, Ancestry, NARA |
 | [usa-vital-records.md](usa-vital-records.md) | USA (vital records) | State vital records offices, county clerks |
+| [usa-newspapers.md](usa-newspapers.md) | USA (newspapers, directories, maps) | Chronicling America, US Newspaper Directory, Sanborn maps |
 | [usa-military.md](usa-military.md) | USA (military service) | NARA AAD, FamilySearch, NPS Soldiers and Sailors, Fold3 |
 | [african-american.md](african-american.md) | USA (African American) | Freedmen's Bureau, Freedman's Bank, Enslaved.org |
 | [canada.md](canada.md) | Canada | LAC, provincial archives, PRDH (Quebec) |
@@ -74,6 +75,8 @@ Some tips in these guides carry a label:
 The tips labelled on 2026-12-24 were prompted by the [genealogy-research skill](https://gist.github.com/steveruizok/9741dbc3726334adbc037f7316aa1914) published by steveruizok, and are written here in our own words.
 
 The two tips added to the Jewish guide on 2026-12-27 were prompted by [genealogy-research-skill](https://github.com/anihakutin/genealogy-research-skill) by Heshie Brody, checked against the sources named beside them.
+
+The newspaper guide and the tips labelled 2026-12-28 were prompted by the [Ethical Genealogy Agent Kit](https://github.com/starl3xx/ethical-genealogy-agent-kit) (MIT License), checked against the sources named beside them and written in our own words.
 
 ## Maintenance
 

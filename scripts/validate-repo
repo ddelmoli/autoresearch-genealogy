@@ -6,6 +6,7 @@ require "digest"
 require "shellwords"
 require "set"
 require "yaml"
+require_relative "leak_patterns"
 
 # Prompt and archive files legitimately contain UTF-8 characters (em dashes,
 # arrows). Without this, File.read inherits the locale's default external
@@ -306,6 +307,7 @@ def check_public_privacy_patterns
 
       error("#{path}: contains #{rule[:label]}")
     end
+    LeakPatterns.findings(path, text.scrub).each { |f| error("#{path}: line #{f[:line]} contains a leak: #{f[:kind]}") }
   end
 end
 

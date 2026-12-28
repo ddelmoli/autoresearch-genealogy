@@ -184,7 +184,7 @@ There are no prompts numbered 14 or 15. The [prompt guide](prompts/README.md) ex
 ## Everything Else In The Kit
 
 - **[Starter folder](vault-template/)**: 20 files to copy and fill in, including templates for people, certificates, postcards and letters.
-- **[Archive guides](archives/README.md)**: 24 country and region-specific guides.
+- **[Archive guides](archives/README.md)**: 25 country and region-specific guides.
   - **Europe**: Ireland, England and Wales, Scotland, France, Italy, Spain and Portugal, Germany, Netherlands, Austria, Hungary, Norway, Sweden, Poland, Russia and Ukraine.
   - **Americas**: United States (colonial, immigration, census, vital records, military), African American, Canada, Mexico and Latin America.
   - **Elsewhere**: Australia and New Zealand, and Jewish genealogy across countries.
