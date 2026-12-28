@@ -22,7 +22,7 @@ Locate a Find a Grave memorial for every deceased person in your family tree.
 **Verify**: `grep -c "NO_MEMORIAL_FOUND\|NEEDS_FINDAGRAVE" [VAULT_PATH]/findagrave_audit.md`
 
 **Guard**:
-- Find a Grave asks AI tools to stay off its pages, including assistants that act for a person (`robots.txt`, checked 2026-12-24). Do not fetch its pages or script requests to it. Open memorials only in the person's own browser, at their request, one page at a time, and stop if the site refuses. Without that browser, the person opens the page and gives you the text. See `reference/archive-manners.md`.
+- Find a Grave asks AI tools to stay off its pages, including assistants that act for a person (`robots.txt`, checked 2026-12-24). Do not fetch its pages or script requests to it. Open memorials only in the person's own browser, at their request, signed in to Find a Grave, one page at a time. Check the sign-in before the first memorial, and stop if the site refuses. Without that browser, the person opens the page and gives you the text. See `reference/archive-manners.md`.
 - Do not assume a Find a Grave result is the correct person without verifying name, dates, AND location.
 - If multiple memorials match, document all candidates and flag for human review.
 - Do not create Find a Grave memorials; only search for existing ones.

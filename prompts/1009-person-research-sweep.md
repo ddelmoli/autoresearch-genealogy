@@ -187,6 +187,8 @@ the entry's own `- **Sources**` bullet; `python3 scripts/prose_audit.py`.
   burial place, family grouping and inscriptions an index drops, but NEVER alone for
   a birth date. No image = a contributor's assertion, worth nothing, negate it. A
   modern monument for a pre-1750 person is memorialisation, not evidence.
+  **Be signed in to Find a Grave before opening a memorial** (`session-logins` skill,
+  id `findagrave`). If it is signed out, sign in first.
 - **Log the empty resources.** An unlogged negative gets re-run for ever.
 - **Prior negatives are scoped, not final** — one source, one spelling, one date.
 - Outward mutations are operator-gated: queue them.

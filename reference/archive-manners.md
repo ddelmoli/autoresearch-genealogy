@@ -19,7 +19,8 @@ This fork treats an AI that works in your browser, signed in as you, on lookups 
 
 - Work at a person's pace, one page at a time, on the pages the site shows its visitors.
 - No scripted requests, no bulk downloads, no copying of whole collections.
-- You sign in, accept terms and answer human checks.
+- **On Find a Grave, make sure you are signed in before the AI opens a memorial.** If you are signed out, sign in first.
+- You sign in, accept terms and answer human checks. A password manager may fill the sign-in when you approve it.
 - If the site refuses a page or shows a warning, stop and tell the person. Do not try another way in. Log it as "not searched", never as "not found".
 
 ## What Some Archives Ask For
