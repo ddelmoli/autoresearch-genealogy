@@ -4,7 +4,7 @@ The prompt that reads the whole sitting back before anything is written into the
 permanent record. It reconciles what was CLAIMED against what the tools SAY,
 re-measures every lane metric against the session-start values, assembles the
 **FS write-back queue** (the outward mutations the research surfaced but was not
-allowed to perform), and hands `24-session-close` a set of facts to file rather
+allowed to perform), and hands `1008-session-close` a set of facts to file rather
 than a memory to reconstruct.
 
 **New in the four-phase split (31 JUL 2026).** The old two-prompt loop went
@@ -96,7 +96,7 @@ do NOT perform any FamilySearch write.
    - An item about someone with NO vault entry gets the entry first (that is
      EXPAND work); until it has one, the item lives only in the log and must be
      named explicitly in OPEN / NEXT, because no grep can see it.
-   - Do NOT perform any of it here. 17-familysearch-tree-contribution drains the
+   - Do NOT perform any of it here. 1001-familysearch-tree-contribution drains the
      queue with the operator present, and rewrites each bullet to its DONE form.
    - Report the COUNT, derived not hand-counted:
      grep -ric "FS write-back QUEUED" [VAULT_PATH]/Family_Tree*.md
@@ -127,7 +127,7 @@ do NOT perform any FamilySearch write.
      questions is the signal to look again, not a clean result. ! And the
      mirror check, added when the register hit ~140 live: report how many live
      questions this sitting CLOSED or ADVANCED. A sitting that only opens is
-     filling the queue it should also be draining (prompt 22's drain rule).
+     filling the queue it should also be draining (prompt 1006's drain rule).
    - Batch thin findings of the same shape into one numbered question.
 
 5. CONFIRM THE SESSION LOG IS COMPLETE: logs/<today>-<slug>.md exists, carries
@@ -148,13 +148,13 @@ do NOT perform any FamilySearch write.
    - OPERATOR QUEUE DELTA: deferred_decisions items added or resolved.
 
 7. REPORT ALL OF THIS TO ME IN ONE SUMMARY, then continue with
-   24-session-close.
+   1008-session-close.
 ```
 
 ## Inputs To Replace
 
 - **[VAULT_PATH]** — absolute path to the vault working tree (same value used in
-  `21-session-start.md`).
+  `1005-session-start.md`).
 
 ## Autoresearch Configuration
 
@@ -209,7 +209,7 @@ QUEUED` bullet on their entry; required close-block fields with no material.
 
 **Iterations**: 1 — **this prompt is a PHASE, not a loop**. Reviewing a sitting
 twice reviews the same sitting; if new work happened in between, that work was an
-iteration of `22-research-iterations` and is reviewed as part of the same sitting.
+iteration of `1006-research-iterations` and is reviewed as part of the same sitting.
 
 **Protocol**:
 
@@ -227,4 +227,4 @@ iteration of `22-research-iterations` and is reviewed as part of the same sittin
 5. Confirm the session log is complete.
 6. Assemble the close-block material, including the required RETRACTIONS and
    NEGATIVES / DO-NOT-REDO fields.
-7. Summarize to the operator and hand off to `24-session-close`.
+7. Summarize to the operator and hand off to `1008-session-close`.

@@ -74,8 +74,8 @@ For a 0-ARK entry FS will never index, that means a `pids` rule in the vault's
 .autoresearch.json `structural_gap`. Prose alone is not a disposition. That is stricter than
 the original "the metric moved at all", which produced sixteen consecutive hits: an arm
 that never loses carries no signal, and the draw was being decided by the tie-break and
-the staleness floor alone. Recorded per iteration by prompt 22-research-iterations via
-`--record`; the close (24-session-close) normally records NOTHING, since recording again
+the staleness floor alone. Recorded per iteration by prompt 1006-research-iterations via
+`--record`; the close (1008-session-close) normally records NOTHING, since recording again
 would double-count one piece of work. The draw is a RECOMMENDATION: the operator can
 override it, and the override is itself recordable (record the lane actually worked).
 
@@ -150,7 +150,7 @@ BANDIT_LANES = ("EXPAND", "IMPROVE")
 #
 # 40 measured that the two lanes already drew from mostly the same people: 694 in
 # both, 72% of IMPROVE and 71% of VERIFY-PID. And the two jobs are ONE ACTION --
-# `25-person-research-sweep` cannot harvest a person's FamilySearch sources without
+# `1009-person-research-sweep` cannot harvest a person's FamilySearch sources without
 # loading the profile, which IS the liveness check. The method file justified
 # stale-PID work as protection for IMPROVE's own harvest, i.e. it described a
 # PRECONDITION and then gave it equal billing as a lane.
@@ -160,7 +160,7 @@ BANDIT_LANES = ("EXPAND", "IMPROVE")
 # would hand the expensive lane a cheap way to meet a floor it had NEVER met, so
 # every honest miss would become a hit and the vault would stop being able to see
 # that six-source sweeps are slow. Therefore:
-#   - PID liveness is NOT a population and NOT a unit. It is step 0 of prompt 25,
+#   - PID liveness is NOT a population and NOT a unit. It is step 0 of prompt 1009,
 #     annotated on whatever rows are drawn (`pid_stale`), and it scores NOTHING.
 #   - `?` edges are NOT a population either (deferred 39: keying the lane on a
 #     self-assigned mark meant VERIFY saw 76 of 2,393 edge tokens, 3.2%, and could
@@ -176,7 +176,7 @@ IMPROVE_DEFECT_SHARE = 0.25   # reserved for defect rows before sourcing rows ge
 # ** A UNIT IS A DISPOSITION, NOT A SUCCESS ** (operator, 01 AUG 2026). Every lane
 # credits the same thing: a person addressed and not needing to be looked at again.
 # This module printed the SUCCESS-ONLY wording for EXPAND and IMPROVE for a day
-# after `22-research-iterations` was changed, so the plan told every session one
+# after `1006-research-iterations` was changed, so the plan told every session one
 # definition while the prompt stated another. Keep these strings in step with that
 # prompt's unit table.
 #
@@ -188,7 +188,7 @@ LANE_UNITS = {
     "IMPROVE": "one entry DISPOSED OF: an unsourced entry's records found, read and\n"
                "              cited in a `- **Sources**` bullet, OR a SINGLE_SOURCED entry\n"
                "              corroborated from a SECOND host, OR either closed with a\n"
-               "              documented negative naming the real route (prompt 25 sweeps\n"
+               "              documented negative naming the real route (prompt 1009 sweeps\n"
                "              every resource; 19 is the FamilySearch leg only), OR the\n"
                "              person's problem characterised and filed as a numbered\n"
                "              Open_Questions entry naming a resolver (operator, 02 AUG\n"
@@ -199,7 +199,7 @@ LANE_UNITS = {
                "              contradicted, or classified with its reason on the entry) or\n"
                "              a gate finding resolved / declared.\n"
                "              ! CONFIRMING AN FS PID IS LIVE SCORES NOTHING. It is step 0\n"
-               "              of prompt 25 -- you load the profile to harvest it anyway --\n"
+               "              of prompt 1009 -- you load the profile to harvest it anyway --\n"
                "              and counting it would let the cheapest action in the system\n"
                "              satisfy a floor that sourcing has never met (deferred 40).",
     "ROTATE": "one drawn entry polled AND recorded with --record",
@@ -439,7 +439,7 @@ def harvestable_pid(pid):
 # ** A worklist that only ever says "harvest the FS PID" trains every session to treat
 # FamilySearch as the evidence base rather than the sync point, which is how this vault
 # reached 660 of 691 source-citing entries on a single host. These are HINTS, not a
-# closed list: the per-person sweep in `25-person-research-sweep` is the authority, and
+# closed list: the per-person sweep in `1009-person-research-sweep` is the authority, and
 # a region absent here just falls back to the generic line.
 ROUTE_HINTS = (
     ("Italian", "Antenati (per-comune, coverage varies), the provincial state archive, "
@@ -487,8 +487,8 @@ def lane_improve(vault):
     What the measurement showed, and why the fix is not just swapping the metric:
 
       - **No lane fed the source census at all.** This module's own header comment
-        listed `harvest_sources` as a candidate source, and `22-research-iterations`
-        routes "a harvest target -> 19-fs-source-harvest" — but nothing produced
+        listed `harvest_sources` as a candidate source, and `1006-research-iterations`
+        routes "a harvest target -> 1003-fs-source-harvest" — but nothing produced
         harvest targets. Recipe-S ran on a calendar cadence, outside the bandit.
       - The two populations were **disjoint**: of the old filter's 1 candidate,
         ZERO were SOURCE_GAP.
@@ -622,7 +622,7 @@ def lane_verify(vault, include_adjudicated=False):
 
     That also made settled work UNCOUNTABLE. The lane floor is a count of PEOPLE
     (operator: at least 1.5% of the vault per draw, same in every lane), and
-    `22-research-iterations` requires a disposition to REMOVE the person from the
+    `1006-research-iterations` requires a disposition to REMOVE the person from the
     pool -- "prose alone is not a disposition". Classifying an edge and retaining
     its `?` left the row in the pool forever, so the work could never count toward
     the floor no matter how much of it was done. The `adjudicated` key is what
@@ -852,7 +852,7 @@ def lane_defects(vault, include_adjudicated=False):
             if cid in tracked:
                 # deferred 44: already characterised as an Open_Question, so the only
                 # honest disposition has been taken and re-noticing it counts for
-                # nothing (prompt 22: a question counts ONCE). Demoted, never removed.
+                # nothing (prompt 1006: a question counts ONCE). Demoted, never removed.
                 rows.append({"id": cid, "name": r.get("name") or "?", "gen": cg,
                              "file": r.get("file") or "",
                              "_defect": "gate-tracked",
@@ -986,7 +986,7 @@ def open_question_ids(vault):
     finding first whether or not anyone had already answered it. Measured 03 AUG 2026
     (session #135): both of the vault's remaining PARENT-GEN mismatches were already
     fully characterised in Q126 -- inversion warning and all -- yet the lane offered one
-    at rank 1. Prompt 22 is explicit that a question counts ONCE, for the sitting that
+    at rank 1. Prompt 1006 is explicit that a question counts ONCE, for the sitting that
     did the work, so the row was unworkable for credit and would have ranked first every
     draw. `adjudicated` solved exactly this for `?` edges (deferred 32); the gate-finding
     half of the population never got the equivalent.
@@ -1888,7 +1888,7 @@ def offered_keys(rows, lane_target, base_per_lane):
 def register_draw(state, lane, offered, today, redraw=False):
     """Register a draw as `pending` unless one is already waiting. Returns True if written.
 
-    ⛔⛔ A PLAN RUN DOES NOT REPLACE A PENDING DRAW (14 SEP 2026). Prompt 22 has always
+    ⛔⛔ A PLAN RUN DOES NOT REPLACE A PENDING DRAW (14 SEP 2026). Prompt 1006 has always
     said so; the code overwrote `pending` on every run. A draw is registered, the
     iteration works it, and `record()` stamps its `offered` keys -- so a re-run in the
     middle (to re-read the worklist, or with `--limit`) replaced the offer with rows
@@ -2223,10 +2223,10 @@ def heartbeat(state):
     elif hist:
         h = hist[-1]
         line = (f"PLAN: last lane {h.get('lane')} ({h.get('outcome')}, {h.get('date')}); "
-                f"start with 21-session-start, then run scripts/session_plan.py in "
+                f"start with 1005-session-start, then run scripts/session_plan.py in "
                 f"phase 2 for this session's ranked plan")
     else:
-        line = ("PLAN: no lane history yet; start with 21-session-start, then run "
+        line = ("PLAN: no lane history yet; start with 1005-session-start, then run "
                 "scripts/session_plan.py in phase 2 (it draws the lane and prints the "
                 "worklist)")
     print(line)
@@ -2294,7 +2294,7 @@ def main(argv=None):
                          "back before the corrected outcome is applied")
     ap.add_argument("--session", type=int, metavar="N",
                     help="the SITTING this observation belongs to (the session number "
-                         "21-session-start established). The bandit floors count "
+                         "1005-session-start established). The bandit floors count "
                          "sittings, not observations; without it, legacy rows fall back "
                          "to the date, which collapses two sittings in one day.")
     a = ap.parse_args(argv)
@@ -2604,7 +2604,7 @@ def main(argv=None):
             print("    FamilySearch is the SYNC point, not the evidence base — each")
             print("    sourcing row names a non-FS route to try.")
             print(f"    ⚠ {len(stale_pids)} drawn-or-not entries have an UNCONFIRMED FS "
-                  f"PID. Confirming one is step 0 of prompt 25 and SCORES NOTHING")
+                  f"PID. Confirming one is step 0 of prompt 1009 and SCORES NOTHING")
             print("      — it is a precondition, not a disposition (deferred 40).")
             _sup = i_breadth.get("gap_probed_suppressed") or 0
             if _sup:

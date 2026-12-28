@@ -1,9 +1,9 @@
 # Person Research Sweep (the default unit of research work)
 
 Research ONE person across EVERY resource available, and write the result into their
-entry as a biography with its sources. This is the prompt `22-research-iterations`
-dispatches to for IMPROVE work, and it REPLACES `19-fs-source-harvest` as the default:
-prompt 19 is now just this prompt's **FamilySearch leg**.
+entry as a biography with its sources. This is the prompt `1006-research-iterations`
+dispatches to for IMPROVE work, and it REPLACES `1003-fs-source-harvest` as the default:
+prompt 1003 is now just this prompt's **FamilySearch leg**.
 
 **Why it exists (operator, 01 AUG 2026).** The standing goal is *"for every person in
 the vault to have as complete a biographical entry as possible"*, built by visiting as
@@ -60,7 +60,7 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
         exclusion (`harvest_sources.reference_work_limb` -- Wikipedia, Quora and
         BritRoyals are limb (d), worth nothing; Britannica and the IGI are limb
         (c), bibliographic. On deep British rows this class is the MAJORITY of
-        what FS attaches). Full rule in `19-fs-source-harvest` step 3.
+        what FS attaches). Full rule in `1003-fs-source-harvest` step 3.
       - **Research Help**: unattached record hints, possible duplicates, data
         problems, and prior not-a-match decisions. Read the card on the open,
         visible person page. A background tab leaves it empty with no error, so
@@ -193,7 +193,7 @@ the entry's own `- **Sources**` bullet; `python3 scripts/prose_audit.py`.
 - Living / unknown people are never web-searched.
 
 **Iterations**: 1 per person — this prompt is the unit of work that
-`22-research-iterations` calls repeatedly, once per drawn candidate.
+`1006-research-iterations` calls repeatedly, once per drawn candidate.
 
 **Protocol**:
 

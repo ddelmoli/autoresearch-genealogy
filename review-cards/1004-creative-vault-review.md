@@ -1,6 +1,6 @@
 # Review Card: Creative Whole-Vault Enhancement & Extension Review
 
-Prompt: [20 Creative Vault Review](../prompts/20-creative-vault-review.md)
+Prompt: [1004 Creative Vault Review](../prompts/1004-creative-vault-review.md)
 
 ## Good Output
 

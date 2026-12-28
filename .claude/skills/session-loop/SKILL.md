@@ -9,10 +9,10 @@ Four phase prompts, in order. The loop is the phases, not an ad-hoc sitting.
 
 | Phase | Prompt | What it does |
 |---|---|---|
-| 1 | `prompts/21-session-start.md` | Gate state vs baseline, vault confirmed, handoff read, operator items surfaced |
-| 2 | `prompts/22-research-iterations.md` | **The only loop.** `Iterations: N` lane draws |
-| 3 | `prompts/23-session-review.md` | Reconcile against the tools, re-measure every lane metric, assemble the write-back queue |
-| 4 | `prompts/24-session-close.md` | File the sitting and set up the next draw |
+| 1 | `prompts/1005-session-start.md` | Gate state vs baseline, vault confirmed, handoff read, operator items surfaced |
+| 2 | `prompts/1006-research-iterations.md` | **The only loop.** `Iterations: N` lane draws |
+| 3 | `prompts/1007-session-review.md` | Reconcile against the tools, re-measure every lane metric, assemble the write-back queue |
+| 4 | `prompts/1008-session-close.md` | File the sitting and set up the next draw |
 
 **Where a sitting pauses (operator, 22 DEC 2026).** One go-ahead at the end of phase 1
 covers all of phase 2: the question slice, the biography slice, the lane iterations, then
@@ -21,7 +21,7 @@ first and decisions for the operator in one list. An unattended run continues in
 Purchases and outward writes always wait for approval.
 
 The default unit of research work inside phase 2 is
-`prompts/25-person-research-sweep.md`.
+`prompts/1009-person-research-sweep.md`.
 
 ## The three lanes
 
@@ -139,7 +139,7 @@ python3 scripts/question_drain.py --heartbeat                 # net flow: raised
 - **Located-but-unread sources first.** The draw skips BIG and op-gated questions, which is
   where most `UNREAD-SRC` rows sit. List them with `gen_question_index.py --tag UNREAD-SRC`
   and swap readable ones in with `--swap ... --with ...`, up to half the slice. Then prefer
-  images recorded as illegible or uncertain. Detail in prompt 22.
+  images recorded as illegible or uncertain. Detail in prompt 1006.
 - **resolved**: write the terminal heading first (`question_store.py --resolve`); the
   script refuses `resolved` on a live question.
 - **advanced**: the next document is now named. Real work, but the register does not shrink.
@@ -201,7 +201,7 @@ Whenever the work wired a new `parents` edge, dropped the `?` from one, or raise
 `evidence_tier`, one **fresh subagent tries to disprove the batch** before it is recorded
 or committed. The biography check asks whether a life matches its sources; this asks
 whether the person belongs in the tree at all, since everyone above a wrong link is wrong
-with it. The questions to give it and what to do with each answer are prompt 22 step 3b.
+with it. The questions to give it and what to do with each answer are prompt 1006 step 3b.
 
 - It quotes the words that state each link, or says that no record does.
 - It edits nothing, and you check each objection against the record yourself.

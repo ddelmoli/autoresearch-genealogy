@@ -6,7 +6,7 @@
 1. **deferred 44 — a GATE finding already tracked as an Open_Question.** Measured
    03 AUG 2026 (session #135): both of the vault's remaining PARENT-GEN mismatches were
    fully characterised in Q126, inversion warning and all, and the lane still offered one
-   at rank 1. Prompt 22 counts a question ONCE, for the sitting that did the work, so the
+   at rank 1. Prompt 1006 counts a question ONCE, for the sitting that did the work, so the
    row was unworkable for credit and would have ranked first every draw. `adjudicated`
    fixed exactly this for `?` edges (deferred 32); the gate half never got the equivalent.
 

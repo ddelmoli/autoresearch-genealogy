@@ -377,7 +377,7 @@ def strip_negated_locators(text: str) -> str:
 # pass (item 33 option 3, deferred), but a conformant harvest can never add a NEW one.
 #
 # This list exists so the classification has ONE home. It was previously restated in
-# prose in prompts 19 and 25 and in CLAUDE.method.md, which is three places to drift
+# prose in prompts 1003 and 1009 and in CLAUDE.method.md, which is three places to drift
 # — and the vault's own rule is "do NOT restate the rule inline where it can drift".
 #
 # ⚠ MATCHED ON THE COLLECTION TITLE, NEVER ON THE ARK. There is deliberately no
@@ -2623,7 +2623,7 @@ def heartbeat():
     cad = f"; last round {last}" + (f" ({days}d ago)" if days is not None else "") if last else ""
     if reasons:
         print(base + cad + "; status DUE — " + "; ".join(reasons)
-              + ". Run a Recipe-S pass (prompts/19-fs-source-harvest.md) over the SOURCE_GAP "
+              + ". Run a Recipe-S pass (prompts/1003-fs-source-harvest.md) over the SOURCE_GAP "
                 "worklist, then reset harvest.last_round in vault/.maintenance.json.")
     else:
         nxt = f" (next due in {interval - days}d)" if (interval and days is not None) else ""

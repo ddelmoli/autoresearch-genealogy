@@ -346,7 +346,7 @@ class PendingGuardTests(unittest.TestCase):
 class RegisterDrawTests(unittest.TestCase):
     """** A PLAN RUN DOES NOT REPLACE A PENDING DRAW (14 SEP 2026). **
 
-    Prompt 22 said a re-run of the plan does not mint a fresh draw; the code overwrote
+    Prompt 1006 said a re-run of the plan does not mint a fresh draw; the code overwrote
     `pending` on every run, and `--limit` (display-only by its own help) widened the
     persisted offer, so `record()` cooled rows the sitting was never offered."""
 
@@ -747,7 +747,7 @@ class LaneCollapseTests(unittest.TestCase):
 
     def test_pid_staleness_is_NOT_one_of_the_scoring_slots(self):
         """The asymmetry, pinned. There is deliberately no --probed/--pid slot: a
-        PID confirmation is step 0 of prompt 25 and scores nothing at all."""
+        PID confirmation is step 0 of prompt 1009 and scores nothing at all."""
         st = sp.record({"arms": {}, "history": [], "pending": None}, "IMPROVE",
                        "hit", today="2026-08-02", verified=1)
         self.assertEqual(set(st["history"][-1]["split"]),

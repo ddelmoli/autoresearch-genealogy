@@ -256,14 +256,14 @@ def writeback():
         return f"WRITEBACK: 0 queued ({closed} closed to date)  [operator-gated; nothing pending]"
     return (f"WRITEBACK: {n['QUEUED']} FS write-back(s) QUEUED across {len(files)} file(s), "
             f"{closed} closed to date ({n['DONE']} done / {n['DROPPED']} dropped) - "
-            f"operator-gated, drained by prompt 17; "
+            f"operator-gated, drained by prompt 1001; "
             f"grep -ric 'FS write-back QUEUED' Family_Tree*.md")
 
 parts = [
     # THE PLAN COMES FIRST (29 JUL 2026): the banner used to lead with 10 integrity
     # gates and bury the work signals, which pointed sessions at INTEGRITY when the
     # stated priority is EXTENSION-first. The plan heartbeat is state-only (cheap);
-    # the session's first COMMAND is phase 1 (`21-session-start`); the plan itself is
+    # the session's first COMMAND is phase 1 (`1005-session-start`); the plan itself is
     # phase 2's first command (`python3 scripts/session_plan.py`), which prints the
     # ranked worklist and draws the lane. Close with scripts/session_close.py.
     "plan -> " + run("session_plan.py", r"PLAN:", args=["--heartbeat"], max_lines=1),

@@ -134,7 +134,7 @@ Try the [Prompt Picker](guides/prompt-picker.md), or read [Common Pitfalls](refe
 
 ## The Prompts
 
-There are 23 autoresearch prompts. "Autoresearch" means the AI works in rounds: search, check, record, repeat. Each prompt says what to fill in, what the goal is and what the AI must not do. Each one has a matching [review card](review-cards/) for you to use afterwards.
+There are 29 autoresearch prompts. "Autoresearch" means the AI works in rounds: search, check, record, repeat. Each prompt says what to fill in, what the goal is and what the AI must not do. Each one has a matching [review card](review-cards/) for you to use afterwards.
 
 **Check what you have. Start here.**
 
@@ -158,28 +158,34 @@ There are 23 autoresearch prompts. "Autoresearch" means the AI works in rounds: 
 | [11 Immigration Search](prompts/11-immigration-search.md) | Looks for passenger lists and citizenship papers |
 | [12 DNA Chromosome Analysis](prompts/12-dna-chromosome-analysis.md) | Turns DNA segment data into leads |
 | [13 Image Archive Deep Dive](prompts/13-image-archive-deep-dive.md) | Reads scanned records that have no searchable index |
-| [16 AAD Military Sweep](prompts/16-aad-military-sweep.md) | Looks for service records in the US National Archives databases |
-| [20 Creative Vault Review](prompts/20-creative-vault-review.md) | Takes a fresh look at a tree you thought was finished |
-| [25 Person Research Sweep](prompts/25-person-research-sweep.md) | Researches one person everywhere possible and writes their life story |
+| [14 Military Service Records Sweep](prompts/14-military-records-sweep.md) | Looks for service records in the US National Archives databases |
+| [15 Weakest Link Audit](prompts/15-weakest-link-audit.md) | Settles the uncertain step that the most ancestors depend on |
+| [16 Same Name Separation](prompts/16-same-name-separation.md) | Decides whether one name is one person or two |
+| [17 Blind Record Check](prompts/17-blind-record-check.md) | Has a fresh reader test your best records without knowing the answer |
+| [18 Sibling Sweep](prompts/18-sibling-sweep.md) | Breaks a dead end using the records of brothers and sisters |
+| [19 Family Stories Intake](prompts/19-family-stories-intake.md) | Turns a family conversation into clues that can be checked |
+| [20 Life Story](prompts/20-life-story.md) | Writes two pages about one ancestor for the family to read |
+| [1004 Creative Vault Review](prompts/1004-creative-vault-review.md) | Takes a fresh look at a tree you thought was finished |
+| [1009 Person Research Sweep](prompts/1009-person-research-sweep.md) | Researches one person everywhere possible and writes their life story |
 
 **Work with FamilySearch. Needs a free account and a signed-in browser.**
 
 | Prompt | What it does |
 |---|---|
-| [17 FamilySearch Tree Contribution](prompts/17-familysearch-tree-contribution.md) | Prepares additions to the shared tree, each needing your approval |
-| [18 Edge Verification](prompts/18-edge-verification.md) | Checks your parent and spouse links against FamilySearch |
-| [19 FamilySearch Source Harvest](prompts/19-fs-source-harvest.md) | Copies source references from FamilySearch into your notes |
+| [1001 FamilySearch Tree Contribution](prompts/1001-familysearch-tree-contribution.md) | Prepares additions to the shared tree, each needing your approval |
+| [1002 Edge Verification](prompts/1002-edge-verification.md) | Checks your parent and spouse links against FamilySearch |
+| [1003 FamilySearch Source Harvest](prompts/1003-fs-source-harvest.md) | Copies source references from FamilySearch into your notes |
 
 **Run regular research sessions. For large vaults that use the scripts.**
 
 | Prompt | What it does |
 |---|---|
-| [21 Session Start](prompts/21-session-start.md) | Checks the state of the vault and lists decisions for you |
-| [22 Research Iterations](prompts/22-research-iterations.md) | Does the research: open questions, biographies, then new work |
-| [23 Session Review](prompts/23-session-review.md) | Checks what was claimed against what actually changed |
-| [24 Session Close](prompts/24-session-close.md) | Files the results and sets up the next session |
+| [1005 Session Start](prompts/1005-session-start.md) | Checks the state of the vault and lists decisions for you |
+| [1006 Research Iterations](prompts/1006-research-iterations.md) | Does the research: open questions, biographies, then new work |
+| [1007 Session Review](prompts/1007-session-review.md) | Checks what was claimed against what actually changed |
+| [1008 Session Close](prompts/1008-session-close.md) | Files the results and sets up the next session |
 
-There are no prompts numbered 14 or 15. The [prompt guide](prompts/README.md) explains how to run and adjust them.
+Prompts below 1000 use the original project's numbers. This fork's own prompts start at 1001. The [prompt guide](prompts/README.md) explains how to run and adjust them.
 
 ## Everything Else In The Kit
 
@@ -203,7 +209,7 @@ You can ignore everything below if you only want to research your family.
 
 This is [ddelmoli/autoresearch-genealogy](https://github.com/ddelmoli/autoresearch-genealogy), a fork of [mattprusak/autoresearch-genealogy](https://github.com/mattprusak/autoresearch-genealogy). Matt Prusak created the original method, vault template and most of the beginner material, drawn from a research project of 105 files spanning 9 generations. This fork has continued independently.
 
-**Upstream provides a method. This fork adds tools that check whether a vault follows it**, plus prompts 16 to 25 for FamilySearch work and repeatable research sessions.
+**Upstream provides a method. This fork adds tools that check whether a vault follows it**, plus prompts 1001 to 1009 for FamilySearch work and repeatable research sessions.
 
 | Addition | What it does |
 |---|---|

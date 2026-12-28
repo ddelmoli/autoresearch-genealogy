@@ -3,7 +3,7 @@
 // RETIRED FOR LIVE USE (operator ruling 22 DEC 2026). DO NOT PASTE THIS INTO FAMILYSEARCH.
 // It reads many profiles through scripted requests to /service/... addresses. FamilySearch
 // refused such requests and cited its general use license. Read the Sources tab on its own
-// page, one person at a time: prompts/19-fs-source-harvest.md step 2. Kept for its report
+// page, one person at a time: prompts/1003-fs-source-harvest.md step 2. Kept for its report
 // format, which test_fs_sources_reader.py covers, and in case FamilySearch gives permission.
 // What follows describes how it worked.
 //

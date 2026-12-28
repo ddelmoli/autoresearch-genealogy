@@ -1,6 +1,6 @@
 ---
 name: session-logins
-description: Check, before a research sitting starts, that every research website the operator uses is signed in, and sign in the ones that are not through the password manager (1Password). Use at session start (prompt 21 step 4f), when the operator asks to "log in to everything", or when a site starts answering with sign-in redirects mid-sitting.
+description: Check, before a research sitting starts, that every research website the operator uses is signed in, and sign in the ones that are not through the password manager (1Password). Use at session start (prompt 1005 step 4f), when the operator asks to "log in to everything", or when a site starts answering with sign-in redirects mid-sitting.
 ---
 
 # Pre-session sign-ins

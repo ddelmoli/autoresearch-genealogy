@@ -1,6 +1,6 @@
 # Review Card: Session Start
 
-Prompt: [21 Session Start](../prompts/21-session-start.md)
+Prompt: [1005 Session Start](../prompts/1005-session-start.md)
 
 Phase 1 of 4. Initializes the session and does no research.
 
@@ -12,7 +12,7 @@ Phase 1 of 4. Initializes the session and does no research.
 - The session number is derived from the Handoff plus the Research_Log, and stated.
 - Any announced pending draw is checked against `session_plan_snapshots.json` rather than believed from prose.
 - Housekeeping DUE items, open deferred decisions and the FS write-back queue depth are surfaced ONCE, checked against `deferred_decisions.md` first, and either asked or queued per the away-policy.
-- The reply ends with a rename command reconciled from the Handoff's stored suggestion, and hands off to `22-research-iterations`.
+- The reply ends with a rename command reconciled from the Handoff's stored suggestion, and hands off to `1006-research-iterations`.
 
 ## Red Flags
 
@@ -40,4 +40,4 @@ Phase 1 of 4. Initializes the session and does no research.
 
 ## Next Prompt
 
-`22-research-iterations` — with the Iterations and Lane target this prompt passed through.
+`1006-research-iterations` — with the Iterations and Lane target this prompt passed through.

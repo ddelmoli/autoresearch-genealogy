@@ -2,7 +2,7 @@
 """question_drain.py — the per-sitting QUESTION SLICE: draw, record, check, heartbeat.
 
 ** WHY THIS EXISTS, AND IT IS A MEASURED FAILURE. ** Until this script, the only rule
-that sent a sitting to the Open_Questions register was prompt 22's "when the lane runs
+that sent a sitting to the Open_Questions register was prompt 1006's "when the lane runs
 dry, drain the register". Lanes almost never run dry, so the rule almost never fired.
 Measured 18 SEP 2026 on the reference vault: September raised 36 questions and closed 3,
 against 145 closed in August, and the live register stood at 206. A rule that fires on

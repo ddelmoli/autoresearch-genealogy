@@ -7,7 +7,7 @@ description: Research a person across archives and cite what you find — the mu
 
 **The goal is a complete biography per person; any single online tree is only a sync
 point.** The default unit of work is the full multi-resource sweep
-(`prompts/25-person-research-sweep.md`), not a single-host harvest. Log every
+(`prompts/1009-person-research-sweep.md`), not a single-host harvest. Log every
 resource consulted, including the empty ones — a negative result is data.
 When reading register images, log each page with `scripts/scan_log.py` and run
 `scripts/artifact_check.py` on saved pages: a "not found" covers only pages read.
@@ -66,7 +66,7 @@ you read with the page's own `Sources (N)` count, then screen the collection tit
 `python3 scripts/harvest_sources.py --screen-titles`. Never read the tab in an iframe or a
 background tab: it does not render there and reads as empty. The batch reader
 `scripts/fs_sources_reader.js` is retired for live use.
-`prompts/19-fs-source-harvest.md` is the home for the mechanics: the Detail View
+`prompts/1003-fs-source-harvest.md` is the home for the mechanics: the Detail View
 requirement, the Research Help card (log it NOT READ if it does not appear), the
 Recipe-S loop, the `harvest_sources.py` CLI, and per-region yield calibration.
 

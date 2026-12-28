@@ -1,6 +1,6 @@
 # Review Card: Session Close
 
-Prompt: [24 Session Close](../prompts/24-session-close.md)
+Prompt: [1008 Session Close](../prompts/1008-session-close.md)
 
 Phase 4 of 4. Files the sitting and sets up the next one.
 
@@ -20,7 +20,7 @@ Phase 4 of 4. Files the sitting and sets up the next one.
 - `session_plan.py` run BEFORE the close command: the pending draw it registers is wiped by the record step, and the Handoff then announces a draw that does not exist.
 - The rotation clock reset on an unpolled slice.
 - A second Research_Log row for the same sitting, or a stale one-line summary left standing after the sitting continued.
-- Derivable metrics hand-copied into the Handoff or baseline file unmarked, including the write-back queue depth (it is a grep, and prompt 17 changes it).
+- Derivable metrics hand-copied into the Handoff or baseline file unmarked, including the write-back queue depth (it is a grep, and prompt 1001 changes it).
 - RETRACTIONS omitted rather than stated as "none".
 - `--no-verify` anywhere, or a blocking gate cleared by rewording the narrative instead of fixing the finding or the check.
 
@@ -42,4 +42,4 @@ Phase 4 of 4. Files the sitting and sets up the next one.
 
 ## Next Prompt
 
-`21-session-start` at the next session, then `22-research-iterations` with the dials the close recommended. If the close surfaced operator decisions, resolve `deferred_decisions.md` items first.
+`1005-session-start` at the next session, then `1006-research-iterations` with the dials the close recommended. If the close surfaced operator decisions, resolve `deferred_decisions.md` items first.

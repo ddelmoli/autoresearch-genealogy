@@ -7,7 +7,7 @@ tags: [workflow, session, visualizer]
 # Session visualizer: a research sitting someone can watch
 
 A normal sitting is readable by the operator and nobody else. This workflow runs
-the same sitting (prompts 21 to 24, nothing skipped) with a live page beside it
+the same sitting (prompts 1005 to 1008, nothing skipped) with a live page beside it
 that shows, in plain English, what is being done and why: the phase and lane,
 the person drawn, every record looked at with its verdict, every empty search,
 and each change written to the tree.

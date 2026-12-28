@@ -1,6 +1,6 @@
 # Review Card: Edge Verification
 
-Prompt: [18 Edge Verification](../prompts/18-edge-verification.md)
+Prompt: [1002 Edge Verification](../prompts/1002-edge-verification.md)
 
 ## Good Output
 
@@ -37,4 +37,4 @@ Prompt: [18 Edge Verification](../prompts/18-edge-verification.md)
 
 ## Next Prompt
 
-Run [17 FamilySearch Tree Contribution](../prompts/17-familysearch-tree-contribution.md) for the edges that are correct but missing upstream.
+Run [1001 FamilySearch Tree Contribution](../prompts/1001-familysearch-tree-contribution.md) for the edges that are correct but missing upstream.

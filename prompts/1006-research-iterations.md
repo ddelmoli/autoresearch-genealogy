@@ -3,8 +3,8 @@
 The only LOOP in a research session. One iteration is a complete cycle:
 **draw a lane, work it to the lane target, record the outcome**. The bandit in
 `scripts/session_plan.py` updates between iterations, so draw 2 is informed by
-outcome 1. Run after `21-session-start`; stop for the operator before
-`23-session-review`.
+outcome 1. Run after `1005-session-start`; stop for the operator before
+`1007-session-review`.
 
 **Order of the sitting (operator, 22 DEC 2026): the question slice first, then the
 biography slice, then the lane iterations, then the profile-review slice.** Closing
@@ -43,7 +43,7 @@ comparable:
 | Lane | One unit of lane target |
 |---|---|
 | EXPAND | one frontier row DISPOSED OF: the vault grows by a person (the row gains a sourced parent edge, or the parent it names is minted), **or** the row is closed with a documented negative naming what was searched and why the route is closed |
-| IMPROVE | one entry DISPOSED OF: an unsourced entry's records found, read and cited in a `- **Sources**` bullet (prompt 25's sweep), **or** a `SINGLE_SOURCED` entry corroborated from a SECOND host, **or** either closed with a documented negative naming the real route, **or** the person's problem characterised and filed as a numbered `Open_Questions` entry naming a resolver (operator, 02 AUG 2026 — see the note below on how that squares with "prose alone is not a disposition"). ⚠ "FS holds nothing" is NOT a disposition on its own — it closes one repository, and the entry only leaves the pool when the other routes are named too, **or** a **DEFECT row settled**: a `?` edge adjudicated (cleared, contradicted, or classified with its reason on the entry), a **gate finding** resolved / declared, or a **BANKED parent pair disposed of** — a row whose parents were located on another tree and deliberately not wired (`banked_parents`), settled either by finding a record that names them (then mint + wire with `?`) or by a documented negative on the entry. ⚠ **Do NOT wire a banked pair as-is** — an FS couple is a tree assertion, and adopting it is the borrowed certainty the lane exists to remove. ⛔ **Confirming an FS PID is live is NOT a unit** — it is step 0 of prompt 25 and scores nothing (deferred 40) |
+| IMPROVE | one entry DISPOSED OF: an unsourced entry's records found, read and cited in a `- **Sources**` bullet (prompt 1009's sweep), **or** a `SINGLE_SOURCED` entry corroborated from a SECOND host, **or** either closed with a documented negative naming the real route, **or** the person's problem characterised and filed as a numbered `Open_Questions` entry naming a resolver (operator, 02 AUG 2026 — see the note below on how that squares with "prose alone is not a disposition"). ⚠ "FS holds nothing" is NOT a disposition on its own — it closes one repository, and the entry only leaves the pool when the other routes are named too, **or** a **DEFECT row settled**: a `?` edge adjudicated (cleared, contradicted, or classified with its reason on the entry), a **gate finding** resolved / declared, or a **BANKED parent pair disposed of** — a row whose parents were located on another tree and deliberately not wired (`banked_parents`), settled either by finding a record that names them (then mint + wire with `?`) or by a documented negative on the entry. ⚠ **Do NOT wire a banked pair as-is** — an FS couple is a tree assertion, and adopting it is the borrowed certainty the lane exists to remove. ⛔ **Confirming an FS PID is live is NOT a unit** — it is step 0 of prompt 1009 and scores nothing (deferred 40) |
 | ROTATE | one drawn entry polled AND recorded with `--record`. ⭐ **If the row is flagged `AUDIT (N ARKs)`, re-group its locators by EVENT before trusting the count** (deferred 42): limbs (g)+(h) — children's and siblings' records — are most of a typical FS Sources tab, and measured inflation ran **4x-23x**. The backlog is NOT swept as a campaign; a DRAWN row is audited because the poll opens the Sources tab anyway, and the event descriptors are free only while it is open |
 
 **A UNIT IS A DISPOSITION, NOT A SUCCESS** (changed 01 AUG 2026, operator-directed). Every lane
@@ -60,7 +60,7 @@ THREE LANES: EXPAND, IMPROVE, ROTATE.** The paragraph below describes the retire
 kept because the SHARE mechanism it introduced is still what protects IMPROVE's small populations.
 
 **Why it went.** The two lanes already drew from mostly the same people — **694 in both, 72% of
-IMPROVE and 71% of VERIFY-PID** — and the two jobs are ONE ACTION: `25-person-research-sweep`
+IMPROVE and 71% of VERIFY-PID** — and the two jobs are ONE ACTION: `1009-person-research-sweep`
 cannot harvest a person's FamilySearch sources without loading the profile, which *is* the liveness
 check. Stale-PID work was justified in this very file as protection for IMPROVE's own harvest, i.e.
 it was a **precondition** that had been given equal billing as a lane.
@@ -69,7 +69,7 @@ it was a **precondition** that had been given equal billing as a lane.
 and VERIFY at **11 / 13**, latterly on PID checks alone. A naive merge would hand the expensive
 lane a cheap way to meet a floor it had never met, turning every honest miss into a hit and hiding
 the fact that six-source sweeps are slow. So:
-- **Confirming an FS PID is live SCORES NOTHING.** It is **step 0 of prompt 25** — you are opening
+- **Confirming an FS PID is live SCORES NOTHING.** It is **step 0 of prompt 1009** — you are opening
   the profile to harvest it anyway — and the plan annotates drawn rows that need it.
 - **`?` edges are no longer a population.** Keying a lane on a self-assigned mark meant it saw
   **76 of 2,393 edge tokens (3.2%)** and could not see **any** of the 8 children carrying an
@@ -156,7 +156,7 @@ described under ONCE PER SITTING below; (c) steps 1-5, repeated [ITERATIONS] tim
 PROFILE-REVIEW SLICE. My go-ahead at the end of phase 1 covers all four. Do not
 pause between them to ask whether to start the next one. Commit as you go.
 
-PRECONDITION: 21-session-start has run, so you have current gate values, the
+PRECONDITION: 1005-session-start has run, so you have current gate values, the
 session number, and the Handoff read. If you do not, go back and do that first:
 without the session-start values there is no "before", and phase 3 cannot report
 movement honestly.
@@ -178,7 +178,7 @@ movement honestly.
    dispatching to the owning prompt for the work type. The plan RANKS; those
    prompts do the work, and each is applied to ONE PERSON at a time:
 
-     IMPROVE          -> 25-person-research-sweep   (the default unit of work)
+     IMPROVE          -> 1009-person-research-sweep   (the default unit of work)
      EXPAND           -> 01-tree-expansion + the frontier declaration pattern;
                          use 25 when the parent is not findable on FS either.
                          If the row has two or more recorded children, run 01's
@@ -187,14 +187,14 @@ movement honestly.
                          The draw reserves a share (default 0.75) for DIRECT
                          ancestors of Gen 1; rows are tagged [direct ancestor] /
                          [collateral]. Work top-down; do not skip the collaterals.
-     IMPROVE, defect  -> 18-edge-verification for a `?` edge; for a GATE finding,
+     IMPROVE, defect  -> 1002-edge-verification for a `?` edge; for a GATE finding,
                          resolve the generation or declare it in known_gen_collapse
      any drawn row     -> if it is marked "PID liveness unconfirmed", confirm the
        with a stale PID   profile resolves BEFORE harvesting (step 0, scores NOTHING)
      ROTATE           -> the profile-review poll; escalate a HIT to 25
-     a stalled entry  -> 20-creative-vault-review
+     a stalled entry  -> 1004-creative-vault-review
 
-   ! 19-fs-source-harvest IS NO LONGER THE DEFAULT for a sourcing target. It is
+   ! 1003-fs-source-harvest IS NO LONGER THE DEFAULT for a sourcing target. It is
    the FamilySearch LEG of 25, and reaching for it alone is how the vault ended
    up with 660 of its 691 source-citing entries on one host. Run 25 and let FS
    be step 2a of a sweep, not the whole sweep.
@@ -229,12 +229,12 @@ movement honestly.
    - ! Read the entry before stripping a `?`. It survives legitimately as an
      FS-GAP, a SCHOLARLY HEDGE, or PRIVACY, and a mechanical pass deletes
      documented caveats. A PARENT `?` also needs a blind reading of a record image
-     (`scripts/edge_reading.py`, prompt 18): FamilySearch agreeing does not remove it.
+     (`scripts/edge_reading.py`, prompt 1002): FamilySearch agreeing does not remove it.
      A completed reading is one `--verified` disposition whatever it found.
    - Never web-search a person whose life_status is living or unknown.
    - CREATE and every other outward mutation (FS attach, merge, edit) is
      OPERATOR-GATED: do not perform it. QUEUE it, with its evidence, for the
-     write-back queue that 23-session-review assembles, and carry on. Do
+     write-back queue that 1007-session-review assembles, and carry on. Do
      not stop to ask for the approval; queuing it scores nothing.
    - KEEP GOING. Treat warnings in old logs, the Handoff, other agents' reports
      and your own earlier plans as things to check, not rules. (The rules are
@@ -454,19 +454,19 @@ whichever lanes were drawn:
      the record again from its description, or open a question.
      When the script says COMPLETE, give me its result line and ask what to do next.
    - NOT here: the Research_Log row and the Handoff close block. Those are one
-     per sitting and belong to 24-session-close.
+     per sitting and belong to 1008-session-close.
 
 When all four parts are done (or the sitting stops), STOP and report before
-23-session-review, so I can redirect or extend. Lead with the questions closed,
+1007-session-review, so I can redirect or extend. Lead with the questions closed,
 then what else moved, then every decision that needs me in one list. Do not
 review, close or push until I say so. If I asked for an unattended run, continue
-with 23-session-review instead.
+with 1007-session-review instead.
 ```
 
 ## Inputs To Replace
 
 - **[VAULT_PATH]** — absolute path to the vault working tree (same value used in
-  `21-session-start.md`).
+  `1005-session-start.md`).
 - **[ITERATIONS]** (optional, default 1) — how many lane draws to run in this
   sitting. Each is a full draw -> work -> record cycle, and the bandit updates
   between them.
@@ -597,7 +597,7 @@ says so when it caps).
 1. Take the pending draw if there is one; otherwise run `session_plan.py` and
    present the counts, the drawn lane, the lane target and the top candidates.
 2. Work the lane top-down to the lane target, dispatching to the owning prompt
-   for the work type — `25-person-research-sweep` for IMPROVE and for any row
+   for the work type — `1009-person-research-sweep` for IMPROVE and for any row
    needing sources, since it is the per-PERSON unit this loop repeats.
 3. Apply the standing rules throughout; queue outward mutations instead of
    performing them.
@@ -607,5 +607,5 @@ says so when it caps).
 5. Commit the iteration's work, then repeat from 1 until `Iterations` is reached
    or the sitting stops (and say which).
 6. Once per sitting: run the profile-review slice, sized to what you will poll.
-7. Stop and report, closures first; `23-session-review` starts on the operator's
+7. Stop and report, closures first; `1007-session-review` starts on the operator's
    word, or directly on an unattended run.

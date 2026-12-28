@@ -10,10 +10,10 @@ needs the operator's decision, and the name this session should run under.
 
 | Phase | Prompt | Loop? |
 |---|---|---|
-| 1. Initialize | **`21-session-start`** (this one) | no, single pass |
-| 2. Research | `22-research-iterations` | **yes** — `Iterations: N` lane draws |
-| 3. Review | `23-session-review` | no, single pass |
-| 4. Close | `24-session-close` | no, single pass |
+| 1. Initialize | **`1005-session-start`** (this one) | no, single pass |
+| 2. Research | `1006-research-iterations` | **yes** — `Iterations: N` lane draws |
+| 3. Review | `1007-session-review` | no, single pass |
+| 4. Close | `1008-session-close` | no, single pass |
 
 **Split out of the old combined start prompt (31 JUL 2026).** The earlier version
 opened the session AND worked a lane AND carried the per-sitting obligations, so
@@ -27,7 +27,7 @@ Copy-paste prompt (fill the placeholders):
 
 ```text
 Initialize a research session. Do NOT start research in this prompt: this phase
-establishes state and hands off to 22-research-iterations.
+establishes state and hands off to 1006-research-iterations.
 
 Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
   - For the SessionStart HOOK to run at all, it must be exported in the shell
@@ -131,7 +131,7 @@ Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
       Report the total and name the oldest few. No lane draws this queue by design
       (write-back is a byproduct, not a driver) and no gate fails when it grows,
       so that line is the only thing that keeps it visible; when it is deep enough
-      to be worth a sitting, say so and offer 17-familysearch-tree-contribution
+      to be worth a sitting, say so and offer 1001-familysearch-tree-contribution
       instead of research iterations.
    d. THE QUESTION REGISTER'S NET FLOW, from the banner's `question-drain ->`
       line (raised vs closed over 14 and 30 days). Report it in one line; a
@@ -173,7 +173,7 @@ Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
    baseline, the session number, the pending draw (or none), the operator list,
    and the rename line. If I am present, ask ONE go-ahead that covers the whole
    of phase 2 (the slices and all [ITERATIONS] iterations), and after a yes do
-   not ask again until phase 2 stops. Then continue with 22-research-iterations
+   not ask again until phase 2 stops. Then continue with 1006-research-iterations
    (Iterations = [ITERATIONS], Lane target = [LANE_PCT]).
 ```
 
@@ -182,7 +182,7 @@ Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
 - **[VAULT_PATH]** — absolute path to the vault working tree (the private
   repo/directory holding `Family_Tree*.md`; e.g. `$(git rev-parse --show-toplevel)/vault-yourname`).
 - **[ITERATIONS]** (optional, default 1) — how many lane draws phase 2 should
-  run. Passed through to `22-research-iterations`; this prompt does not loop.
+  run. Passed through to `1006-research-iterations`; this prompt does not loop.
 - **[LANE_PCT]** (optional) — the Lane target for phase 2, as a percent of the
   vault. Omit to inherit the profile-review `sample_percent`.
 
@@ -246,7 +246,7 @@ block; `deferred_decisions.md` open items;
 
 **Iterations**: 1 — **this prompt is a PHASE, not a loop**, and raising it is
 meaningless: initializing a session twice establishes the same state twice. The
-dial you want is `22-research-iterations` with `Iterations=N`, which this prompt
+dial you want is `1006-research-iterations` with `Iterations=N`, which this prompt
 passes through as [ITERATIONS].
 
 **Protocol**:
@@ -264,4 +264,4 @@ passes through as [ITERATIONS].
    Check the site sign-ins (session-logins skill) and report any still out.
 5. Propose the rename command from the Handoff's stored suggestion, reconciled.
 6. Report the six items, take one go-ahead for all of phase 2, and hand off to
-   `22-research-iterations`.
+   `1006-research-iterations`.

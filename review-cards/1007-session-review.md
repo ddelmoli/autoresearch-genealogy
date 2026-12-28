@@ -1,6 +1,6 @@
 # Review Card: Session Review
 
-Prompt: [23 Session Review](../prompts/23-session-review.md)
+Prompt: [1007 Session Review](../prompts/1007-session-review.md)
 
 Phase 3 of 4. Reconciles the sitting against the tools before phase 4 files it. No research, no FamilySearch writes.
 
@@ -43,4 +43,4 @@ Phase 3 of 4. Reconciles the sitting against the tools before phase 4 files it. 
 
 ## Next Prompt
 
-`24-session-close` — file the sitting and set up the next one.
+`1008-session-close` — file the sitting and set up the next one.

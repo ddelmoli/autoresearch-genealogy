@@ -1,6 +1,6 @@
 # Review Card: Person Research Sweep
 
-Prompt: [25 Person Research Sweep](../prompts/25-person-research-sweep.md)
+Prompt: [1009 Person Research Sweep](../prompts/1009-person-research-sweep.md)
 
 ## Good Output
 
@@ -43,4 +43,4 @@ Prompt: [25 Person Research Sweep](../prompts/25-person-research-sweep.md)
 
 ## Next Prompt
 
-Queue outward corrections for [17 FamilySearch Tree Contribution](../prompts/17-familysearch-tree-contribution.md). If the sweep surfaced a parent, continue with [01 Tree Expansion](../prompts/01-tree-expansion.md); if it surfaced an unresolved conflict, [08 Open Question Resolution](../prompts/08-open-question-resolution.md).
+Queue outward corrections for [1001 FamilySearch Tree Contribution](../prompts/1001-familysearch-tree-contribution.md). If the sweep surfaced a parent, continue with [01 Tree Expansion](../prompts/01-tree-expansion.md); if it surfaced an unresolved conflict, [08 Open Question Resolution](../prompts/08-open-question-resolution.md).

@@ -18,8 +18,8 @@ STEPS, IN ORDER
   1. plan       record the worked lane's outcome into the session-plan bandit
                 (--lane/--outcome[/--note] -> session_plan.py --record). If a lane
                 is pending and you give none, that is reported, not hidden.
-                ** Under the four-phase loop (21/22/23/24) this is normally SKIPPED
-                on purpose: `22-research-iterations` records each iteration as it
+                ** Under the four-phase loop (1005/1006/1007/1008) this is normally SKIPPED
+                on purpose: `1006-research-iterations` records each iteration as it
                 finishes, and recording again here would be a second observation
                 for the same work. Pass --lane/--outcome only for an iteration that
                 was worked and never recorded. **
@@ -100,7 +100,7 @@ def main(argv=None):
     ap.add_argument("--outcome", choices=["hit", "miss"])
     ap.add_argument("--note", default="")
     ap.add_argument("--session", type=int, metavar="N",
-                    help="the session number 21-session-start established. Stamps the "
+                    help="the session number 1005-session-start established. Stamps the "
                          "sitting on any observation recorded here, and lets this "
                          "command DETECT a re-close instead of asking you to remember "
                          "one (history rows carry only a date, and two sittings in a "

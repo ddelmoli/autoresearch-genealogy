@@ -24,7 +24,7 @@ shipped a silent wrong answer here.
 **This is a THEMED prompt, not a lane.** The loop's lanes (EXPAND, IMPROVE, ROTATE) are
 drawn by `session_plan.py`; this produces **no lane observation**. Two relationships:
 
-- **Prompt 22 covers the INCIDENTAL case** — when a drawn lane runs dry or is blocked
+- **Prompt 1006 covers the INCIDENTAL case** — when a drawn lane runs dry or is blocked
   mid-sitting, its drain rule sends the session to the register for the rest of the
   iteration. **This prompt is the DELIBERATE case:** a whole sitting pointed at the
   register because it has grown faster than the lanes drain it.

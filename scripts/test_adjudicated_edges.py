@@ -17,7 +17,7 @@ precisely why the marker has to live in the DATA and not in the narrative.
 
 WHY IT MATTERED ENOUGH TO CHANGE THE GRAMMAR. The lane floor is a count of PEOPLE
 (operator, 01 AUG 2026: at least 1.5% of the vault per draw, the same in every
-lane), and `22-research-iterations` requires a disposition to REMOVE the person
+lane), and `1006-research-iterations` requires a disposition to REMOVE the person
 from the pool -- "prose alone is not a disposition". So classifying an edge and
 correctly retaining its `?` left the row in the pool forever and could NEVER count
 toward the floor, however much work it took. This key is what makes that work

@@ -1,6 +1,6 @@
 # Review Card: FamilySearch Source Harvest
 
-Prompt: [19 FS Source Harvest](../prompts/19-fs-source-harvest.md)
+Prompt: [1003 FS Source Harvest](../prompts/1003-fs-source-harvest.md)
 
 ## Good Output
 

@@ -110,6 +110,8 @@ workflows/*.md
 
 !prompts/README.md
 !prompts/[0-9][0-9]-*.md
+# Four digits: this fork's own prompts, from 1001. Upstream keeps 01 to 999.
+!prompts/[0-9][0-9][0-9][0-9]-*.md
 # 16-20 were held back on two grounds, both resolved 30 JUL 2026 and both worth
 # recording because the first one was WRONG:
 #   (a) "this vault's own research lane, not framework prompts" — but their tools

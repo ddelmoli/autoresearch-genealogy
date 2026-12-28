@@ -4,7 +4,7 @@ The prompt that ends every routine research session on a vault running the
 mechanized session loop. Phase 3 decided what happened; this phase FILES it: the
 ordered close checklist (`scripts/session_close.py`), the Handoff close block,
 the next session's draw and starting command, and the final commit. Run after
-`23-session-review`.
+`1007-session-review`.
 
 **Two defects fixed in the four-phase split (31 JUL 2026), both of which had
 already corrupted state:**
@@ -18,7 +18,7 @@ already corrupted state:**
    record, and `session_close.py --next-plan` does it in the right order for
    you.**
 2. **"Is this lane already in the bandit?" is no longer a re-close test.** Under
-   `22-research-iterations` every iteration records itself, so history rows from
+   `1006-research-iterations` every iteration records itself, so history rows from
    this sitting are expected. The close records NOTHING into the bandit by
    default, which removes the double-count trap rather than asking you to detect
    it. (The old test was undecidable anyway: history rows carry a date and a
@@ -46,7 +46,7 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
      --supersede`, which replaces the row instead of adding one.
    - IF THE COMMAND REPORTS A RE-CLOSE (the sitting was closed, then extended — a
      normal shape, e.g. close then cleanup): the extra work went through
-     22-research-iterations and recorded itself, so --lane/--outcome is refused, by
+     1006-research-iterations and recorded itself, so --lane/--outcome is refused, by
      design. One sitting is ONE bandit observation and ONE Research_Log row.
      ⭐ **Pass --log and --summary again with a summary covering the WHOLE sitting**:
      on a re-close they REPLACE the sitting's own row (log_session.py --replace,
@@ -102,7 +102,7 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
      rotation entries), and **how many FS write-backs THIS SITTING queued**, with
      a pointer to its log for the reasoning. ! Write the DELTA, not the total: the
      total is derivable (the banner's `writeback ->` line counts it off the
-     entries every session) and prompt 17 changes it the moment it drains one, so
+     entries every session) and prompt 1001 changes it the moment it drains one, so
      a copied total is stale on arrival. The delta is a fact about this sitting
      and stays true.
    - Record the pending lane ABOVE the close block too, where it does not consume
@@ -112,16 +112,16 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
    - ! The <=120-line cap is checked by scripts/handoff_lint.py. Run it and trim
      BEFORE committing rather than ping-ponging at 121.
 
-4. SET UP THE NEXT SESSION, in the two places 21-session-start reads:
+4. SET UP THE NEXT SESSION, in the two places 1005-session-start reads:
    - The "**Suggested rename for the next session:**" line near the top of
      Handoff.md, matching the pending lane and its top target. A stale one
      propagates straight into the next session's name.
    - The recommended STARTING COMMAND, in "Start here", naming the phase prompts
      and the dials you would set given what is left, e.g.:
-       run 21-session-start, then 22-research-iterations with Iterations=5
+       run 1005-session-start, then 1006-research-iterations with Iterations=5
      Raise or lower Iterations to fit what OPEN / NEXT actually holds, and say
      why in one clause. If the write-back queue is deep enough to be worth its
-     own sitting, recommend 17-familysearch-tree-contribution (operator present)
+     own sitting, recommend 1001-familysearch-tree-contribution (operator present)
      instead of research iterations.
 
 5. CONFIRM THE GATES ARE STILL AT BASELINE. Phase 3 already compared them; this
@@ -136,7 +136,7 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
 ## Inputs To Replace
 
 - **[VAULT_PATH]** — absolute path to the vault working tree (same value used in
-  `21-session-start.md`).
+  `1005-session-start.md`).
 
 ## Autoresearch Configuration
 
@@ -185,7 +185,7 @@ sitting; the vault pre-commit hook output READ, not merely exited.
   load-bearing number is marked `[finding]`.
 - **The write-back queue TOTAL is derived, like every other metric in this file;
   only the sitting's DELTA is written down.** The banner counts the total off the
-  entries every session, and prompt 17 changes it the moment it drains one. This
+  entries every session, and prompt 1001 changes it the moment it drains one. This
   is the same rule that keeps SOURCE_GAP and SILENT out of the Handoff.
 - **The Handoff must not announce state the JSON does not hold.** If the close
   block says a draw is pending, `session_plan_snapshots.json` says so too, or the

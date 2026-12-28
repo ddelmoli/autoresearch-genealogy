@@ -1,6 +1,6 @@
 # Review Card: Research Iterations
 
-Prompt: [22 Research Iterations](../prompts/22-research-iterations.md)
+Prompt: [1006 Research Iterations](../prompts/1006-research-iterations.md)
 
 Phase 2 of 4, and the only loop in a session. One iteration = draw a lane, work it to the lane target, record the outcome.
 
@@ -47,4 +47,4 @@ Phase 2 of 4, and the only loop in a session. One iteration = draw a lane, work 
 
 ## Next Prompt
 
-`23-session-review` — reconcile the sitting before anything is filed.
+`1007-session-review` — reconcile the sitting before anything is filed.
