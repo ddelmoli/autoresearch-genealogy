@@ -91,7 +91,9 @@ under that entry, so its two readers agree.
 ## Whole-suite run
 
 ```bash
-bash scripts/session_audit.sh          # the full banner; also runs at SessionStart
+bash scripts/session_audit.sh          # every check, waits for all (about 10 s)
+bash scripts/session_audit.sh --hook   # the SessionStart form: prints in about 4 s, names
+                                       # checks still running; the rest: .claude/last_audit.txt
 bash scripts/privacy-audit-repo        # must report ok before any push
 ```
 

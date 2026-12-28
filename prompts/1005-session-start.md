@@ -40,6 +40,10 @@ Environment: the toolkit needs AUTORESEARCH_VAULT="[VAULT_PATH]".
 1. ESTABLISH THE CURRENT GATE STATE, and do not assume the banner exists.
    - If the SessionStart banner is present, read it: it carries the CURRENT
      gate values, the census, the frontier count and the timed-loop heartbeats.
+   - ! THE BANNER IS THE SHORT FORM (since 28 DEC 2026). It prints within about
+     4 seconds, so the slowest checks are listed as "STILL RUNNING, NO VALUE YET".
+     Read .claude/last_audit.txt for them: its first line says AUDIT COMPLETE when
+     every check is in. A check with no value is not a clean check.
    - ! CONFIRM WHICH VAULT IT AUDITED. The banner opens with
      "VAULT: <name> (source: ...)". The hook resolves the vault in four steps
      (env -> .claude/last_vault -> the sole vault-looking dir -> ask), and it

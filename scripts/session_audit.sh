@@ -29,6 +29,15 @@
 # A hook cannot prompt (it runs non-interactively), so "confirm the vault" is
 # necessarily the AGENT's first-turn job; the banner carries the instruction.
 #
+# MODES (28 DEC 2026):
+#   bash scripts/session_audit.sh          every check, waits for all, whole report
+#   bash scripts/session_audit.sh --hook   what the SessionStart hook runs. Prints
+#       within HOOK_DEADLINE seconds and under HOOK_BYTES, names every check that is
+#       still running, and leaves the rest to finish into .claude/last_audit.txt.
+# Why: Claude Code was measured starting the session about 5 s after launch whether
+# or not this had finished (it took 32 s, one check at a time), and it cuts a banner
+# of 13 KB to a 2 KB preview. The audit ran every time and was almost never read.
+#
 # To point the loop at a different vault without relaunching:
 #   bash scripts/session_audit.sh --set-vault /path/to/vault
 # ---------------------------------------------------------------------------
@@ -101,9 +110,17 @@ AUTORESEARCH_VAULT="$(cd "$AUTORESEARCH_VAULT" && pwd)"
 export AUTORESEARCH_VAULT AUTORESEARCH_VAULT_SOURCE="$VAULT_SOURCE"
 remember_vault "$AUTORESEARCH_VAULT"
 
-python3 - <<'PY'
-import json, re, subprocess, os
+AUDIT_MODE="${1:-}" python3 - <<'PY'
+import concurrent.futures as cf
+import json, re, subprocess, os, sys, tempfile, time
 from pathlib import Path
+
+STARTED = time.time()
+HOOK = os.environ.get("AUDIT_MODE") == "--hook"
+HOOK_DEADLINE = float(os.environ.get("AUDIT_HOOK_DEADLINE", "3.5"))  # seconds
+HOOK_BYTES = 9000        # whole banner; one of 13 KB was cut to a preview
+HOOK_PART_CHARS = 420    # one check's line in the hook banner; the file has it whole
+LAST_AUDIT = Path(".claude/last_audit.txt")
 
 # The vault to audit (guaranteed set: the bash guard above exits if it is not).
 VAULT = Path(os.path.expanduser(os.environ["AUTORESEARCH_VAULT"]))
@@ -259,22 +276,26 @@ def writeback():
             f"operator-gated, drained by prompt 1001; "
             f"grep -ric 'FS write-back QUEUED' Family_Tree*.md")
 
-parts = [
+def check(label, fn, *args, **kw):
+    return label, lambda: fn(*args, **kw)
+
+
+CHECKS = [
     # THE PLAN COMES FIRST (29 JUL 2026): the banner used to lead with 10 integrity
     # gates and bury the work signals, which pointed sessions at INTEGRITY when the
     # stated priority is EXTENSION-first. The plan heartbeat is state-only (cheap);
     # the session's first COMMAND is phase 1 (`1005-session-start`); the plan itself is
     # phase 2's first command (`python3 scripts/session_plan.py`), which prints the
     # ranked worklist and draws the lane. Close with scripts/session_close.py.
-    "plan -> " + run("session_plan.py", r"PLAN:", args=["--heartbeat"], max_lines=1),
-    "integrity -> " + run("gen_person_index.py",
+    check("plan", run, "session_plan.py", r"PLAN:", args=["--heartbeat"], max_lines=1),
+    check("integrity", run, "gen_person_index.py",
                           r"DUP_ID \(|MISSING_ID \(|DUP_FS_PID \(|COUPLE_NAME \(|HARD violations",
                           args=["--integrity"]),
     # prose_audit now also emits DATE_DRIFT (spec/structured-dates Spec 06): the
     # header-vs-field year sync gate for the two-store date model. Advisory,
     # baseline 0; a non-zero count means a header and its `- meta:` date field
     # disagree on the YEAR, which no other gate can see.
-    "prose_audit -> " + run("prose_audit.py",
+    check("prose_audit", run, "prose_audit.py",
                             r"ERROR issues:|WARN issues:|DATE_DRIFT:", max_lines=3),
     # Date-field GRAMMAR (date_grammar_audit.py), Q338. The three gates above reach
     # a date through `gdate.resolve_year()`, which is forgiving BY DESIGN: it returns
@@ -285,21 +306,21 @@ parts = [
     # the attribute and reported 309 stored violations; re-measured 26 AUG 2026 with
     # two independent readers, the stored population is 2,322 fields and 0 invalid.
     # Baseline 0 — a non-zero here is a REGRESSION, not a backlog.
-    "date_grammar -> " + run("date_grammar_audit.py", r"DATE_GRAMMAR:",
+    check("date_grammar", run, "date_grammar_audit.py", r"DATE_GRAMMAR:",
                              args=["--heartbeat"], max_lines=1),
-    "header_xref -> " + run("header_xref_audit.py", r"HEADER_XREF violations:"),
+    check("header_xref", run, "header_xref_audit.py", r"HEADER_XREF violations:"),
     # Header grammar conformance (spec/header-grammar Spec 02). ADVISORY with a
     # large known baseline — the migration is Spec 04, so a non-zero number here
     # is the backlog, not a regression. Watch it go DOWN, and watch for it going
     # UP, which means a new entry was written in a dialect the grammar forbids.
-    "header_grammar -> " + run("header_audit.py", r"HEADER_GRAMMAR:"),
-    "dup_name -> " + run("dup_name_audit.py", r"DUP_NAME_STRONG:|DUP_NAME_POSSIBLE:"),
+    check("header_grammar", run, "header_audit.py", r"HEADER_GRAMMAR:"),
+    check("dup_name", run, "dup_name_audit.py", r"DUP_NAME_STRONG:|DUP_NAME_POSSIBLE:"),
     # Generation-heading drift (gen_heading_audit.py): the `### Generation N`
     # heading vs the meta `generation:` field — two copies of one fact, same
     # defect class as DATE_DRIFT. 81 entries had drifted when the check landed
     # (29 JUL 2026), and in 80 of 81 the FIELD agreed with the edge graph — the
     # headings were lying. Advisory; drive to 0, then promote.
-    "gen-heading -> " + run("gen_heading_audit.py", r"GEN_HEADING_DRIFT:",
+    check("gen-heading", run, "gen_heading_audit.py", r"GEN_HEADING_DRIFT:",
                             args=["--heartbeat"], max_lines=1),
     # Empty generation headings (manifest_audit.py), Q340 check 1. A File Index row
     # is written from a file's SECTION HEADINGS, and a split updates the row it
@@ -323,19 +344,19 @@ parts = [
     # version -- present in a file the row LINKS to = correctly saying where they
     # went. ⛔ CANDIDATES, NOT VERDICTS: house/dynasty labels and bare-word "split
     # from X" clauses are legitimate prose and are NOT to be filtered away.
-    "manifest -> " + run("manifest_audit.py", r"MANIFEST_EMPTY_HEADING:",
+    check("manifest", run, "manifest_audit.py", r"MANIFEST_EMPTY_HEADING:",
                          args=["--heartbeat"], max_lines=1),
     # File-level frontmatter (frontmatter_audit.py): the layer no other gate reads.
     # On the reference vault 3 files had frontmatter that did not PARSE (unquoted
     # `: ` in a prose value), 2 had duplicate keys silently dropping data, and 10
     # carried session narratives in `updated:`. Advisory; baseline 0 as of 29 JUL
     # 2026 — a non-zero here is a REGRESSION, not a backlog.
-    "frontmatter -> " + run("frontmatter_audit.py", r"FRONTMATTER:",
+    check("frontmatter", run, "frontmatter_audit.py", r"FRONTMATTER:",
                             args=["--heartbeat"], max_lines=1),
     # Both metrics from meta_presence_audit: META_PRESENCE (narrative with no meta
     # block — invisible to the integrity gate) and ORPHANED_META (meta block split
     # from its bold name, so the parser adopts the WRONG display name + vitals).
-    "meta_presence -> " + run("meta_presence_audit.py",
+    check("meta_presence", run, "meta_presence_audit.py",
                               r"META_PRESENCE violations:|ORPHANED_META violations:",
                               max_lines=2),
     # Phase-2 edge-graph integrity (build_edges.py --validate): structural violations
@@ -343,7 +364,7 @@ parts = [
     # must stay 0. PARENT-GEN MISMATCH is the UNEXPLAINED gen-numbering backlog signal,
     # not edge bugs; GEN_COLLAPSE is the subset the operator has declared as pedigree
     # collapse in .autoresearch.json and is expected to be non-zero (deferred 16).
-    "edges -> " + run("build_edges.py",
+    check("edges", run, "build_edges.py",
                       r"structural violations|PARENT-GEN MISMATCH \(|GEN_COLLAPSE \(|MALFORMED_EDGE_REF \(",
                       args=["--validate"]),
     # Entry-boundary attribution (spec/entry-boundary). ENTRY_MISATTRIBUTION is the
@@ -351,13 +372,13 @@ parts = [
     # header that precedes it at line start means the census parser has lost a body
     # boundary — the silent defect that under-credited 92 people. SOURCE_MISATTRIBUTION
     # is the subset that lands on a `Sources` bullet, i.e. moves the census today.
-    "entry-boundary -> " + run("entry_boundary_audit.py", r"ENTRY_BOUNDARY:", max_lines=1),
+    check("entry-boundary", run, "entry_boundary_audit.py", r"ENTRY_BOUNDARY:", max_lines=1),
     # Headless blocks (headless_block_audit.py): a person's body bullets left below a
     # blank line with no header of their own, which the parser folds into the entry
     # ABOVE -- Sources bullet and all. entry-boundary cannot see it (the Markdown
     # really does put the block under that entry). Advisory, baseline 0; a candidate
     # list calibrated on real rows, so READ each one before moving anything.
-    "headless -> " + run("headless_block_audit.py", r"HEADLESS_BLOCK:", max_lines=1),
+    check("headless", run, "headless_block_audit.py", r"HEADLESS_BLOCK:", max_lines=1),
     # Generation labels vs the GRAPH (generation_audit.py). build_edges --validate
     # compares ONE edge at a time and is blind to a label that is wrong consistently
     # — which is the failure that happened: an edge DISPROVED and detached 03 AUG
@@ -366,7 +387,7 @@ parts = [
     # ⛔ The walk is COLLAPSE-AWARE and must stay so: a naive shortest-path walk
     # flags the whole ancestry above every declared collapse (26 rows, all correct)
     # and acting on it would silently undo the declarations.
-    "gen-drift -> " + run("generation_audit.py", r"GEN_DRIFT:", args=["--heartbeat"], max_lines=1),
+    check("gen-drift", run, "generation_audit.py", r"GEN_DRIFT:", args=["--heartbeat"], max_lines=1),
     # Cross-edge chronology (chronology_audit.py): a person against their PARENTS,
     # reported only when the contradiction survives the MOST FAVOURABLE reading of
     # both date ranges. ⚠ WIRED HERE 24 AUG 2026 — the audit baseline had asserted
@@ -375,39 +396,39 @@ parts = [
     # of a hand-run, not a reading. A baseline nothing computes is a baseline that
     # cannot regress out loud. Baseline 0; the strained-but-possible edges are a
     # separate, deliberately unreported population (--advisory lists them).
-    "chronology -> " + run("chronology_audit.py", r"CHRONOLOGY:", max_lines=1),
-    "watchlist -> " + run("watchlist_age.py", r"Watchlist:"),
+    check("chronology", run, "chronology_audit.py", r"CHRONOLOGY:", max_lines=1),
+    check("watchlist", run, "watchlist_age.py", r"Watchlist:"),
     # New-Records Watch (discovery) aging: reads .maintenance.json `new_records`
     # tiers (A/B/C = 90/180/365d) + prints per-tier DUE/OK. Sibling of the
     # contributor-change watchlist; registry in New_Records_Watch.md.
-    "new-records -> " + run("new_records_age.py", r"New-Records:", max_lines=1),
+    check("new-records", run, "new_records_age.py", r"New-Records:", max_lines=1),
     # Profile-review rotation (profile_review.py --heartbeat): the THIRD timed loop,
     # asking whether a SLICE of the vault has gained new sources / relationships /
     # vitals on FS, WikiTree or Ancestry since we last looked. Reads .maintenance.json
     # `profile_review` + profile_review_snapshots.json only -- no census, so it is
     # cheap. Absent config => a "not configured" line, so the check stays upstream-safe.
-    "profile-review -> " + run("profile_review.py", r"Profile-Review:",
+    check("profile-review", run, "profile_review.py", r"Profile-Review:",
                                args=["--heartbeat"], max_lines=1),
     # Question slice (question_drain.py --heartbeat): the register's NET FLOW (raised vs
     # closed, from the headings, 14 and 30 days) and whether the last slice was fully
     # recorded. Added 18 SEP 2026: the register grew +59 in 30 days while the only drain
     # rule waited for a lane to run dry. DUE every sitting, like the profile-review slice.
-    "question-drain -> " + run("question_drain.py", r"Question-Drain:",
+    check("question-drain", run, "question_drain.py", r"Question-Drain:",
                                args=["--heartbeat"], max_lines=1),
     # Biography slice (bio_slice.py --heartbeat): BIO_COMPLETE plus what the last few
     # slices WROTE, measured as facets gained. Added 22 SEP 2026 (operator): no lane's
     # unit credited writing a life. DUE every sitting, like the question slice.
-    "bio-slice -> " + run("bio_slice.py", r"Bio-Slice:",
+    check("bio-slice", run, "bio_slice.py", r"Bio-Slice:",
                           args=["--heartbeat"], max_lines=1),
-    "handoff -> " + next_session_size(),
+    check("handoff", next_session_size),
     # Handoff close-block conformance (handoff_lint.py --quiet). ADVISORY; promote to
     # blocking once its baseline is 0. Checks the item-12 template: required fields
     # (RETRACTIONS and NEGATIVES / DO-NOT-REDO especially), the ~120-line cap, that
     # exactly ONE close block is live, and that no banner-computed metric has been
     # hand-copied into prose — the failure mode that carried `SOURCE_GAP 218` forward
     # while the live value was 243. READ THE FLAGGED ROWS before trusting the count.
-    "handoff-lint -> " + run("handoff_lint.py", r"HANDOFF_LINT:", args=["--quiet"], max_lines=1),
-    "housekeeping -> " + run("size_heartbeat.py", r"HOUSEKEEPING", max_lines=1),
+    check("handoff-lint", run, "handoff_lint.py", r"HANDOFF_LINT:", args=["--quiet"], max_lines=1),
+    check("housekeeping", run, "size_heartbeat.py", r"HOUSEKEEPING", max_lines=1),
     # Open_Questions heading grammar (archive_sections.py --lint-headings). ADVISORY,
     # baseline 0. A heading whose terminal-status slot holds a provenance clause
     # ("— raised <date>") CANNOT ARCHIVE once resolved, because the status is read as
@@ -415,7 +436,7 @@ parts = [
     # archiver truthfully reports "nothing to archive". Found in 28 of 144 questions on
     # 11 AUG 2026 (2 already blocking, 26 latent); all 28 fixed, hence baseline 0.
     # A NON-ZERO IS A FUTURE SILENT BACKLOG, not a present error — fix the heading.
-    "oq-headings -> " + run("archive_sections.py", r"HEADING_LINT",
+    check("oq-headings", run, "archive_sections.py", r"HEADING_LINT",
                             args=["--lint-headings"], max_lines=1),
     # Did an archive run MOVE THE HEADING AND LEAVE THE WRITE-UP BEHIND? Baselines:
     # EMPTY 0, TRUNCATED 1 (one legacy layout artifact, see the lint_archive
@@ -424,7 +445,7 @@ parts = [
     # splitter. ⚠ A STUB COUNT ALONE DOES NOT SEE THIS -- six of the eight stored
     # 10-23 plausible lines; one stored its "what would settle it" plan under a
     # RESOLVED heading, which invites the work to be redone.
-    "oq-archive -> " + run("archive_sections.py", r"ARCHIVE_LINT",
+    check("oq-archive", run, "archive_sections.py", r"ARCHIVE_LINT",
                            args=["--lint-archive"], max_lines=1),
     # Register STRUCTURE (question_audit.py). The HARD half (baseline 0): a live block
     # below the Resolved index (the index-rebuild blast radius that destroyed a live
@@ -433,12 +454,12 @@ parts = [
     # indexed and offered as work). The pre-commit hook blocks new ones; this line
     # watches the whole register. Advisory tail: BIG_BLOCK (>=15 KB of accreted
     # narration -- triage current state up, chronology to logs/) and RESOLVERLESS.
-    "oq-structure -> " + run("question_audit.py", r"QUESTION_AUDIT:", max_lines=1),
+    check("oq-structure", run, "question_audit.py", r"QUESTION_AUDIT:", max_lines=1),
     # The MIGRATE-OR-NEGATE backlog (Q211, operator decision 14 AUG 2026). ADVISORY and
     # deliberately NOT 0: ~91% of it is ordinary evidence nobody migrated, and bulk-
     # negating would destroy real citations. The BLOCKING half is the pre-commit
     # `--changed-only` gate, so this number should only ever go DOWN.
-    "bare-arks -> " + run("bare_ark_audit.py", r"BARE_ARK backlog", max_lines=1),
+    check("bare-arks", run, "bare_ark_audit.py", r"BARE_ARK backlog", max_lines=1),
     # Question-register size + triage counts (gen_question_index.py --heartbeat).
     # ** THE COUNTS ARE COMPUTED, NEVER COPIED. ** The register outgrew a single
     # context (~800 KB / ~206k tokens at 146 live questions) while the vault's own
@@ -446,7 +467,7 @@ parts = [
     # number that lies; this line regenerates it every session. `Open_Questions_Index.md`
     # is the READABLE view (~26 KB, one Read); if it disagrees with this line, the
     # snapshot is stale -- regenerate with `gen_question_index.py --write`.
-    "questions -> " + run("gen_question_index.py", r"QUESTIONS:",
+    check("questions", run, "gen_question_index.py", r"QUESTIONS:",
                           args=["--heartbeat"], max_lines=1),
     # Recipe-S FS source-harvest coverage + cadence (harvest_sources.py --heartbeat):
     # SOURCE_GAP/LOW/WELL counts + DUE/OK vs the .maintenance.json `harvest` cadence.
@@ -458,28 +479,28 @@ parts = [
     # silently. This is the check whose failure mode is a real living relative's
     # data, which is precisely the one that must not run on remembering to run it.
     # ⛔ Do NOT print the offending value here — the count and the file are enough.
-    "narrative-privacy -> " + run("check_narrative_privacy.py",
+    check("narrative-privacy", run, "check_narrative_privacy.py",
                                   r"check_narrative_privacy:", max_lines=1,
                                   stderr=True),
-    "privacy-repo -> " + privacy_repo(),
-    "recipe-s -> " + run("harvest_sources.py", r"RECIPE-S:", args=["--heartbeat"], max_lines=1),
+    check("privacy-repo", privacy_repo),
+    check("recipe-s", run, "harvest_sources.py", r"RECIPE-S:", args=["--heartbeat"], max_lines=1),
     # Extension frontier (extension_frontier.py --heartbeat): SILENT = parentless AND
     # no stated reason. STANDING GOAL IS SILENT 0 — every row exits either by gaining
     # parents or by gaining a written reason. Surfaced every session so the goal is
     # standing rather than remembered; the trailing "[review]" counts DECLARED rows
     # that cite no source or route, which is the cheap-win failure mode.
-    "frontier -> " + run("extension_frontier.py", r"FRONTIER:", args=["--heartbeat"], max_lines=1),
+    check("frontier", run, "extension_frontier.py", r"FRONTIER:", args=["--heartbeat"], max_lines=1),
     # BIOGRAPHICAL completeness (bio_completeness.py), which is a DIFFERENT AXIS from
     # the source census above: that one counts RECORDS, this one asks whether a life
     # has actually been written. An entry with 30 ARKs and no prose scores
     # WELL_SOURCED and is not finished work. Standing goal (operator, 01 AUG 2026):
     # "every person in the vault to have as complete a biographical entry as
     # possible". Reported every session so it cannot drift back into an intention.
-    "bio -> " + run("bio_completeness.py", r"BIO_COMPLETE", args=["--heartbeat"], max_lines=1),
+    check("bio", run, "bio_completeness.py", r"BIO_COMPLETE", args=["--heartbeat"], max_lines=1),
     # FS write-back queue, counted off the ENTRIES (no queue file exists -- see the
     # writeback() docstring). Operator-gated work that no lane draws and no gate
     # counts, so the banner is the only thing that keeps it visible.
-    "writeback -> " + writeback(),
+    check("writeback", writeback),
     # Write-back ITEM grammar (writeback_audit.py). The line above counts marker
     # TOKENS; this parses each item's BODY against rule 8. ⛔ IT EXISTS BECAUSE FOUR
     # HAND-WRITTEN READERS GAVE FOUR ANSWERS to one question (how many QUEUED items
@@ -489,9 +510,27 @@ parts = [
     # clause has THREE legitimate forms, and demanding a plain locator scores the
     # `~`-negated DETACH shape as missing; and rule 8's "never commas" governs the
     # SLOT SEPARATOR, not commas in the action prose. Baseline 1.
-    "writeback-grammar -> " + run("writeback_audit.py", r"WRITEBACK_GRAMMAR:",
+    check("writeback-grammar", run, "writeback_audit.py", r"WRITEBACK_GRAMMAR:",
                                   args=["--heartbeat"], max_lines=1),
 ]
+
+
+def collect(report=lambda label, text: None):
+    """Run every check at once; results come back in CHECKS order.
+
+    Each check is its own process that only READS the vault, so they are
+    independent. Eight at a time leaves the machine usable."""
+    def one(item):
+        label, fn = item
+        try:
+            text = fn()
+        except Exception as e:
+            text = f"FAILED ({type(e).__name__}: {e})"
+        report(label, text)
+        return label, text
+    with cf.ThreadPoolExecutor(min(8, os.cpu_count() or 2)) as ex:
+        return list(ex.map(one, CHECKS))
+
 # The project-specific "known baseline" (which advisory findings are expected and
 # at what counts) lives in an OPTIONAL vault-local file so this hook stays generic.
 # If the file is absent, fall back to a neutral reminder.
@@ -557,7 +596,7 @@ if _bp.exists():
                     f"{_bl_chars - BASELINE_CAP} DROPPED from the tail -- trim .audit_baseline.txt")
     else:
         _bl_note = (f"baseline -> {_bl_chars}/{BASELINE_CAP} chars "
-                    f"(headroom {BASELINE_CAP - _bl_chars}; injected every session, keep it CURRENT-only)")
+                    f"(headroom {BASELINE_CAP - _bl_chars}; keep it CURRENT-only)")
 else:
     _bl_note = "baseline -> no .audit_baseline.txt in this vault (neutral reminder injected instead)"
     baseline = ("Compare against your project's known baseline; investigate anything above it "
@@ -580,8 +619,86 @@ else:
               f"CONFIRM this is the intended vault with the operator in your first reply, before any write; "
               f"to switch: bash scripts/session_audit.sh --set-vault /path/to/other-vault. "
               f"Prefix your own commands: {_prefix}")
-ctx = (f"VAULT AUDIT SUITE (SessionStart hook, scripts/session_audit.sh): {_vline} || "
-       + " || ".join(parts + [_bl_note]) + ". " + baseline)
+_head = f"VAULT AUDIT SUITE (SessionStart hook, scripts/session_audit.sh): {_vline} || "
+
+
+def full_report(results):
+    return (_head + " || ".join([f"{k} -> {v}" for k, v in results] + [_bl_note])
+            + ". " + baseline)
+
+
+def save(text):
+    """Replace the file in one step, so a reader never sees half a report."""
+    try:
+        LAST_AUDIT.parent.mkdir(exist_ok=True)
+        tmp = LAST_AUDIT.with_name(f"{LAST_AUDIT.name}.{os.getpid()}")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(LAST_AUDIT)
+    except OSError:
+        pass
+
+
+def clip(text, limit):
+    """Cut to `limit` UTF-8 bytes without splitting a character."""
+    return text.encode("utf-8")[:max(0, limit)].decode("utf-8", "ignore")
+
+
+def hook_report():
+    """What is ready by the deadline. A child process finishes the rest."""
+    _stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    # Overwrite the previous run first: an old report must not pass for this one.
+    save(f"AUDIT STARTED {_stamp}, STILL RUNNING. Read this file again in a few seconds.\n")
+    fd, progress = tempfile.mkstemp(prefix="session_audit_")
+    if os.fork() == 0:
+        # Its own session and no pipes, so Claude Code neither waits for it nor
+        # stops it with the hook. Forked BEFORE any thread exists.
+        try:
+            os.setsid()
+            null = os.open(os.devnull, os.O_RDWR)
+            for n in (0, 1, 2):
+                os.dup2(null, n)
+
+            def report(label, text):
+                # One write per line on the inherited handle; the parent may already
+                # have removed the file's name, which does not matter to a handle.
+                os.write(fd, (json.dumps([label, text]) + "\n").encode("utf-8"))
+            results = collect(report)
+            save(f"AUDIT COMPLETE, started {_stamp}, took {time.time() - STARTED:.0f} s\n\n"
+                 + full_report(results).replace(" || ", "\n") + "\n")
+        finally:
+            os._exit(0)
+    os.close(fd)
+    done = {}
+    while True:
+        with open(progress, encoding="utf-8") as f:
+            rows = f.read().split("\n")[:-1]   # the last piece may be half-written
+        done = dict(json.loads(r) for r in rows)
+        if len(done) == len(CHECKS) or time.time() - STARTED > HOOK_DEADLINE:
+            break
+        time.sleep(0.05)
+    os.unlink(progress)
+    waiting = [k for k, _ in CHECKS if k not in done]
+    state = (f"!! {len(waiting)} CHECK(S) STILL RUNNING, NO VALUE YET: {', '.join(waiting)}. "
+             f"Read {LAST_AUDIT} for them before research (it says AUDIT COMPLETE when done)"
+             if waiting else f"all {len(CHECKS)} checks finished; whole report in {LAST_AUDIT}")
+    lines = [f"{k} -> " + (done[k] if len(done[k]) <= HOOK_PART_CHARS
+                           else done[k][:HOOK_PART_CHARS] + f" [cut; see {LAST_AUDIT}]")
+             for k, _ in CHECKS if k in done]
+    text = _head + " || ".join([state] + lines + [_bl_note]) + ". "
+    note = f" [baseline cut to fit; READ {_bp} before comparing gates]"
+    room = HOOK_BYTES - len(text.encode("utf-8"))
+    if len(baseline.encode("utf-8")) <= room:
+        return text + baseline
+    return clip(text + clip(baseline, room - len(note.encode("utf-8"))), HOOK_BYTES - len(note.encode("utf-8"))) + note
+
+
+if HOOK:
+    ctx = hook_report()
+else:
+    _results = collect()
+    ctx = full_report(_results)
+    save(f"AUDIT COMPLETE, started {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(STARTED))}, "
+         f"took {time.time() - STARTED:.0f} s\n\n" + ctx.replace(" || ", "\n") + "\n")
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart",
                                           "additionalContext": ctx}}))
 PY
