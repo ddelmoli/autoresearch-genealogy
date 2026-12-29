@@ -135,6 +135,10 @@ Because those societies owned the cemetery plots, where a person is buried can r
 - **Plot adjacency groups families.** Neighboring graves frequently identify spouses and disambiguate same-name individuals.
 - **Caveat:** a married woman was usually buried in her husband's society plot, so it indicates the household's (his) town, not necessarily her own birthplace.
 - **Hebrew headstones name the father.** The Hebrew inscription "[name] ben/bat [father's name]" gives the patronymic — recovering a generation for free, often corroborated by a firstborn child named for that ancestor.
+- **Convert the Hebrew death date and compare it with the English one.** Use a converter such as https://www.hebcal.com/converter with the full day, month and year. Do not work it out from the year alone: a Hebrew year starts in autumn, so it covers parts of two civil years. (Checked 2026-12-28 with two dated examples)
+  - **One day apart is often not a mistake.** A Hebrew day begins at sunset. A death on the evening of 29 December carries the Hebrew date that a converter gives for 30 December, unless you tell it "after sunset". Look for the hour of death on the certificate, and keep both dates as written.
+  - **More than one day apart needs a second look.** Read the Hebrew letters again, then check the certificate and the cemetery's own record.
+  - **The stone and the certificate can share an informant.** A match shows that the reading is right, not that the date has two independent sources.
 
 ## The Pale of Settlement
 
