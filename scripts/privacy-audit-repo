@@ -147,6 +147,29 @@ def history_refs
   skip_upstream? ? ["--exclude=refs/remotes/upstream/*", "--all", "--not", "--remotes=upstream"] : ["--all"]
 end
 
+def published?(commit)
+  run_git("rev-list", "-n1", commit, "--not", "--remotes=upstream").first.strip.empty?
+end
+
+# `-m` compares a merge with each of its parents. Beside a parent that upstream has
+# published, everything we do not share with upstream looks like a change, so recording a
+# merge from upstream was itself reported (28 DEC 2026). Such a merge counts only if it put
+# the term there itself: one file must differ from EVERY parent. What came in from our own
+# side is still found in our own commits. Any other merge keeps the stricter `-m` rule.
+def only_merges_published?(commit, term)
+  parents = run_git("rev-list", "--parents", "-n1", commit).first.split.drop(1)
+  return false unless skip_upstream? && parents.length > 1 && parents.any? { |parent| published?(parent) }
+
+  changed = parents.map do |parent|
+    out, status = run_git("diff-tree", "-r", "-z", "--name-only", "--no-textconv", "-S#{term}", parent, commit,
+                          "--", ".", ":(exclude)LICENSE")
+    return false unless status.zero?
+
+    out.split("\0")
+  end
+  changed.reduce(:&).empty?
+end
+
 def history_scope
   "every ref#{", except commits already published on `upstream`" if skip_upstream?}"
 end
@@ -162,6 +185,7 @@ def history_findings(terms)
     end
 
     commits = output.lines.map(&:strip).reject(&:empty?).uniq
+                    .reject { |line| only_merges_published?(line.split.first, term) }
     findings << { term_label: term_label(term), commits: commits } unless commits.empty?
   end
   findings

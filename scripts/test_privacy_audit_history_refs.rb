@@ -100,6 +100,27 @@ check("our own commits on top of upstream are scanned", true) do |dir, side|
   commit(dir, "clean once more\n")
   git(dir, "checkout", "-q", "main")
 end
+# Upstream's newest commit holds the term, and we record its history but keep our own files.
+upstream_with_term = lambda do |dir, side|
+  git(dir, "checkout", "-q", "-b", "tmp", side)
+  commit(dir, "#{TERM} published\n")
+  upstream(dir, git(dir, "rev-parse", "HEAD"))
+  git(dir, "checkout", "-q", "main")
+  git(dir, "branch", "-qD", "tmp")
+end
+check("a merge that keeps our files is not a finding", false) do |dir, side|
+  upstream_with_term.call(dir, side)
+  git(dir, "merge", "-q", "-s", "ours", "--no-edit", "refs/remotes/upstream/main")
+end
+check("a term typed in during a merge from upstream is found", true) do |dir, side|
+  upstream_with_term.call(dir, side)
+  git(dir, "checkout", "-q", "-b", "keep")
+  git(dir, "merge", "-q", "-s", "ours", "--no-ff", "--no-commit", "refs/remotes/upstream/main")
+  File.write(File.join(dir, "typed.txt"), "#{TERM}\n")
+  git(dir, "add", "typed.txt")
+  git(dir, "commit", "-qm", "merge")
+  git(dir, "checkout", "-q", "main")
+end
 check("the same commits without an upstream remote are scanned", true) do |dir, side|
   git(dir, "merge", "-q", "--no-edit", side)
 end

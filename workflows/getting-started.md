@@ -75,6 +75,8 @@ Do not worry about completeness. Gaps are what the research will fill.
 
 ## Step 3: Scan Your Documents
 
+Look at home before you look on the internet. The answer to an expensive search is often in a drawer or in an old folder on your own computer: a baby book, a passport, a diploma, a military discharge, the back of a photograph, a funeral card. Read the original again even if somebody in the family has already typed it up. Typed notes contain copying mistakes.
+
 If you have physical documents (old photos, certificates, letters, postcards, military papers), scan or photograph them.
 
 **Recommended setup:**
