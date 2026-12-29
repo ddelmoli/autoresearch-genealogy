@@ -13,16 +13,13 @@ DENYLIST_PATH = File.join(ROOT, ".private/anonymization-denylist.txt")
 DEFAULT_REPORT_DIR = File.join(Dir.home, ".cache", "autoresearch-genealogy", "privacy-audits")
 REPORT_DIR = ENV.fetch("PRIVACY_AUDIT_REPORT_DIR", DEFAULT_REPORT_DIR)
 EXCLUDED_PATHS = ["LICENSE"].freeze
-# History is every ref except the fetched branches of `upstream`, the original
-# author's public repo: we do not publish those, and fetching them once blocked every
-# commit here (27 DEC 2026). An exclusion, not a list of what to scan, so that a new
-# branch, tag, stash or remote is scanned by default. `--exclude` must come before `--all`.
-HISTORY_REFS = ["--exclude=refs/remotes/upstream/*", "--all"].freeze
-# A commit that upstream has already published is skipped on our own branches too. It is
-# public whatever we do, and a branch made for an upstream pull request starts from it,
-# which blocked every commit here (operator ruling, 28 DEC 2026). Our own commits on top
-# are scanned, and so is every file at HEAD, merged or not. Must come after HISTORY_REFS.
-PUBLISHED_UPSTREAM = ["--not", "--remotes=upstream"].freeze
+# `--full-history` also shows commits on a merged line whose changes were undone again
+# before the merge. `-m` also looks at what was typed in during the merge itself. `-s`
+# leaves out the changes, and `--no-textconv` reads the files as they are, whatever
+# somebody's settings say. A term inside a binary or UTF-16 file is not found.
+HISTORY_FLAGS = ["--full-history", "-m", "-s", "--no-textconv"].freeze
+
+abort "privacy-audit-repo takes no arguments (got: #{ARGV.join(' ')})" unless ARGV.empty?
 
 # Every string this script handles is UTF-8, regardless of the caller's locale.
 #
@@ -52,13 +49,20 @@ def run_git(*args)
 end
 
 def tracked_text_files
-  output, status = run_git("ls-files")
+  output, status = run_git("ls-files", "-z")
   abort "git ls-files failed:\n#{output}" unless status.zero?
 
-  output.lines.map(&:strip).select do |path|
+  output.split("\0").select do |path|
     full_path = File.join(ROOT, path)
-    File.file?(full_path) && !File.binread(full_path, 1024).include?("\x00")
+    File.symlink?(full_path) || File.file?(full_path) && !File.binread(full_path, 1024).include?("\x00")
   end
+end
+
+# What Git holds for a file. For a shortcut that is only the path it leads to.
+# The file at the other end can be private, and nobody else gets to see it.
+def tracked_text(path)
+  full_path = File.join(ROOT, path)
+  File.symlink?(full_path) ? File.readlink(full_path).scrub : read_text(full_path)
 end
 
 def load_terms
@@ -82,7 +86,7 @@ def current_head_findings(terms)
   tracked_text_files.each do |path|
     next if EXCLUDED_PATHS.include?(path)
 
-    text = read_text(File.join(ROOT, path))
+    text = tracked_text(path)
     terms.each do |term|
       next unless text.include?(term)
 
@@ -99,16 +103,65 @@ def current_head_findings(terms)
   findings
 end
 
+def fetches(remote)
+  run_git("config", "--get-all", "remote.#{remote}.fetch").first.split("\n")
+end
+
+# Is everything under refs/remotes/upstream/ really what the remote `upstream` fetched?
+# Another remote can be set up to write there too, and on a computer that ignores capitals
+# so can one called Upstream. Git also still reads remotes from old files it does not list.
+def upstream_apart?
+  remotes = run_git("remote").first.split("\n")
+  old = %w[remotes branches].any? do |kind|
+    folder = File.expand_path(run_git("rev-parse", "--git-path", kind).first.strip, ROOT)
+    Dir.exist?(folder) && !Dir.empty?(folder)
+  end
+  return false if old || !remotes.include?("upstream")
+  return false unless fetches("upstream") == ["+refs/heads/*:refs/remotes/upstream/*"]
+
+  (remotes - ["upstream"]).all? do |other|
+    !other.downcase.start_with?("upstream/") && other.downcase != "upstream" && fetches(other).all? do |fetch|
+      !fetch.include?(":") || fetch.split(":", 2).last.start_with?("refs/remotes/#{other}/", "refs/tags/")
+    end
+  end
+end
+
+# History is every ref except the fetched branches of `upstream`, the original
+# author's public repo: we do not publish those, and fetching them once blocked every
+# commit here (27 DEC 2026). An exclusion, not a list of what to scan, so that a new
+# branch, tag, stash or remote is scanned by default. `--exclude` must come before `--all`.
+#
+# A commit that upstream has already published is skipped on our own branches too. It is
+# public whatever we do, and a branch made for an upstream pull request starts from it,
+# which blocked every commit here (operator ruling, 28 DEC 2026). Our own commits on top
+# are scanned, and so is every file at HEAD, merged or not.
+#
+# If upstream's branches cannot be told apart from others, nothing is left out.
+def skip_upstream?
+  return @skip_upstream if defined?(@skip_upstream)
+
+  @skip_upstream = upstream_apart?
+end
+
+def history_refs
+  skip_upstream? ? ["--exclude=refs/remotes/upstream/*", "--all", "--not", "--remotes=upstream"] : ["--all"]
+end
+
+def history_scope
+  "every ref#{", except commits already published on `upstream`" if skip_upstream?}"
+end
+
 def history_findings(terms)
   findings = []
   terms.each do |term|
-    output, status = run_git("log", *HISTORY_REFS, "--format=%H %s", "-S#{term}", *PUBLISHED_UPSTREAM, "--", ".", ":(exclude)LICENSE")
+    output, status = run_git("-c", "log.diffMerges=separate", "log", *HISTORY_FLAGS, *history_refs,
+                             "--format=%H %s", "-S#{term}", "--", ".", ":(exclude)LICENSE")
     unless [0, 1].include?(status)
         findings << { term_label: term_label(term), error: "git log failed: #{output.strip}" }
       next
     end
 
-    commits = output.lines.map(&:strip).reject(&:empty?)
+    commits = output.lines.map(&:strip).reject(&:empty?).uniq
     findings << { term_label: term_label(term), commits: commits } unless commits.empty?
   end
   findings
@@ -173,6 +226,7 @@ WIKITREE_PROSE_PREFIXES = %w[
   Pre Post Gen Generation Phase Recipe Round Tier Step Rule Spec Item Task Type
   Note Prompt Line Page Part Iter Option Level Wave Batch Run Set Surname Table
   Figure Section Appendix Version Draft Sample Example Fixture Case
+  Zeitraum
 ].freeze
 
 def wikitree_placeholder?(prefix)
@@ -342,7 +396,7 @@ def vault_id_findings(vault_ids)
   tracked_text_files.each do |path|
     next if EXCLUDED_PATHS.include?(path)
 
-    read_text(File.join(ROOT, path)).lines.each_with_index do |line, index|
+    tracked_text(path).lines.each_with_index do |line, index|
       line.scan(VAULT_ID_RE).uniq.each do |token|
         next unless vault_ids.key?(token)
         next if PUBLISHED_VAULT_IDS.include?(token)
@@ -359,7 +413,7 @@ def identifier_findings
   tracked_text_files.each do |path|
     next if EXCLUDED_PATHS.include?(path)
 
-    read_text(File.join(ROOT, path)).lines.each_with_index do |line, index|
+    tracked_text(path).lines.each_with_index do |line, index|
       line.scan(IDENTIFIER_RE).uniq.each do |token|
         next if placeholder_identifier?(token)
 
@@ -381,7 +435,7 @@ end
 # are in leak_patterns.rb, which validate-repo also loads.
 def leak_findings
   tracked_text_files.reject { |path| EXCLUDED_PATHS.include?(path) }.flat_map do |path|
-    LeakPatterns.findings(path, read_text(File.join(ROOT, path)))
+    LeakPatterns.findings(path, tracked_text(path))
   end
 end
 
@@ -400,7 +454,7 @@ def write_report(terms, head_findings, git_history_findings, id_findings,
   content << "- Reachable commits on current branch: #{log_count.strip}\n"
   content << "- Denylist terms checked: #{terms.length}\n"
   content << "- Excluded paths: #{EXCLUDED_PATHS.join(', ')}\n"
-  content << "- History scanned: every ref, except commits already published on `upstream`\n"
+  content << "- History scanned: #{history_scope}\n"
   content << "- Identifier shapes checked: FamilySearch PID + WikiTree id (HEAD only)\n"
   content << "- Vault person ids (`P-` + six): #{vault_state}\n\n"
 
@@ -480,6 +534,10 @@ def write_report(terms, head_findings, git_history_findings, id_findings,
   path
 end
 
+if run_git("rev-parse", "--is-shallow-repository").first.strip == "true"
+  abort "This clone holds only part of the history. Run `git fetch --unshallow` and try again."
+end
+
 terms = load_terms
 head_findings = current_head_findings(terms)
 git_history_findings = history_findings(terms)
@@ -512,5 +570,8 @@ else
   leaks.each { |f| warn "privacy-audit-repo: #{f[:kind]} in #{f[:path]} line #{f[:line]}" }
   warn "privacy-audit-repo: vault person-id check #{vault_state}" if vault_blind
   warn "report: #{report_path}"
+  if !git_history_findings.empty? && !skip_upstream? && run_git("remote").first.split("\n").include?("upstream")
+    warn "The branches of upstream cannot be told apart from others, so they were scanned too."
+  end
   exit 1
 end

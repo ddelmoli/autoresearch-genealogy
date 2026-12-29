@@ -41,6 +41,12 @@ vault/
 vault-*/
 # ...except the EMPTY starter kit, which is framework and IS tracked.
 !vault-template/
+# The folder name the beginner guides suggest, and files made from it (from upstream).
+/Genealogy/
+/*.ged
+/*.GED
+/questions*.md
+/family-page*.html
 
 # Per-client Claude instructions: the subject, the lineage->file layout, the
 # generation anchors. Real family names by construction.

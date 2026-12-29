@@ -80,6 +80,7 @@ def main():
         tests = [n for n in names if n.startswith("test_") and n.endswith(".py")]
         jobs = [("validate-repo", ["ruby", "scripts/validate-repo"], d)]
         jobs += [(n, ["ruby", "scripts/" + n], d) for n in names if n.startswith("test_") and n.endswith(".rb")]
+        jobs += [("tests/test_repo_scripts.rb", ["ruby", "tests/test_repo_scripts.rb"], d)]
         for setup, python in pythons.items():
             if python:
                 jobs += [(f"{n} ({setup})", [python, "scripts/" + n], d) for n in tests]

@@ -190,10 +190,10 @@ Prompts below 1000 use the original project's numbers. This fork's own prompts s
 ## Everything Else In The Kit
 
 - **[Starter folder](vault-template/)**: 21 files to copy and fill in, including templates for people, certificates, postcards and letters.
-- **[Archive guides](archives/README.md)**: 26 country and region-specific guides.
-  - **Europe**: Ireland, England and Wales, Scotland, France, Italy, Spain and Portugal, Germany, Netherlands, Austria, Hungary, Norway, Sweden, Poland, Russia and Ukraine.
-  - **Americas**: United States (colonial, immigration, census, vital records, military), African American, Canada, Mexico and Latin America.
-  - **Elsewhere**: Australia and New Zealand, and Jewish genealogy across countries.
+- **[Archive guides](archives/README.md)**: 29 country and region-specific guides.
+  - **Europe**: Ireland, England and Wales, Scotland, France, Italy, Spain and Portugal, Germany, Netherlands, Austria, Switzerland, Hungary, Romania, Norway, Sweden, Poland, Russia and Ukraine.
+  - **Americas**: United States (colonial, immigration, census, vital records, newspapers, military), African American, Canada, Brazil, Mexico and Latin America.
+  - **Elsewhere**: Australia and New Zealand, the Upper Rhine border region, and Jewish genealogy across countries.
 - **[How-to guides](workflows/)**: 13 step-by-step guides. Beginners will want [document triage](workflows/document-triage.md), [reading scanned text](workflows/ocr-pipeline.md), [oral history](workflows/oral-history-protocol.md) and [settling disagreements](workflows/discrepancy-resolution.md). Several others cover large vaults.
 - **[Reference](reference/)**: 12 methodology documents, including [naming customs](reference/naming-conventions.md), [ranking sources](reference/source-hierarchy.md) and [what AI can and cannot do](reference/what-ai-can-and-cannot-do.md).
 - **[Examples](examples/README.md)**: 5 anonymized worked examples.

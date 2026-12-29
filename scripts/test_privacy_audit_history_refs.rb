@@ -33,6 +33,12 @@ def commit(dir, text)
   git(dir, "commit", "-qm", "note")
 end
 
+# Its remote must exist: a ref that only looks like upstream's is scanned.
+def upstream(dir, side)
+  git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+end
+
 # A repo whose term was added and removed again on a side line of history. The block
 # decides which refs keep that line reachable.
 def audit
@@ -69,7 +75,7 @@ end
 
 puts "test_privacy_audit_history_refs.rb"
 check("a fetched upstream branch is not ours", false) do |dir, side|
-  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  upstream(dir, side)
 end
 check("a local branch is scanned", true) { |dir, side| git(dir, "branch", "work", side) }
 check("a tag is scanned", true) { |dir, side| git(dir, "tag", "v1", side) }
@@ -80,15 +86,15 @@ check("an unknown remote is scanned", true) do |dir, side|
   git(dir, "update-ref", "refs/remotes/upstream-copy/main", side)
 end
 check("an upstream commit merged into our branch is already public", false) do |dir, side|
-  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  upstream(dir, side)
   git(dir, "merge", "-q", "--no-edit", side)
 end
 check("a local branch that starts from upstream is already public", false) do |dir, side|
-  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  upstream(dir, side)
   git(dir, "branch", "pr", side)
 end
 check("our own commits on top of upstream are scanned", true) do |dir, side|
-  git(dir, "update-ref", "refs/remotes/upstream/main", side)
+  upstream(dir, side)
   git(dir, "checkout", "-q", "-b", "pr", side)
   commit(dir, "#{TERM} again\n")
   commit(dir, "clean once more\n")

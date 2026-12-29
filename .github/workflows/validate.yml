@@ -20,6 +20,7 @@ jobs:
         run: |
           scripts/validate-repo
           ruby scripts/test_leak_patterns.rb
+          ruby tests/test_repo_scripts.rb
 
       # The Python test modules are self-contained (stdlib only — PyYAML is
       # optional everywhere it is imported) and build their own temp vaults, so
