@@ -34,8 +34,8 @@ def commit(dir, text)
 end
 
 # Its remote must exist: a ref that only looks like upstream's is scanned.
-def upstream(dir, side)
-  git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+def upstream(dir, side, url = "https://github.com/mattprusak/autoresearch-genealogy.git")
+  git(dir, "remote", "add", "upstream", url)
   git(dir, "update-ref", "refs/remotes/upstream/main", side)
 end
 
@@ -76,6 +76,19 @@ end
 puts "test_privacy_audit_history_refs.rb"
 check("a fetched upstream branch is not ours", false) do |dir, side|
   upstream(dir, side)
+end
+ssh = "git" + "@github.com" # in two parts, because the leak check reads it as an email address
+["#{ssh}:mattprusak/autoresearch-genealogy.git", "ssh://#{ssh}/mattprusak/autoresearch-genealogy",
+ "https://github.com/mattprusak/autoresearch-genealogy/"].each do |url|
+  check("the original project at #{url[0, 28]}...", false) { |dir, side| upstream(dir, side, url) }
+end
+%w[https://github.com/somebody/autoresearch-genealogy.git https://github.com/mattprusak/autoresearch-genealogy-private.git
+   https://example.com/github.com/mattprusak/autoresearch-genealogy.git ../private-vault].each do |url|
+  check("upstream is scanned at ...#{url[-32..] || url}", true) { |dir, side| upstream(dir, side, url) }
+end
+check("a second address that is not the original project is scanned", true) do |dir, side|
+  upstream(dir, side)
+  git(dir, "remote", "set-url", "--add", "upstream", "https://example.com/other.git")
 end
 check("a local branch is scanned", true) { |dir, side| git(dir, "branch", "work", side) }
 check("a tag is scanned", true) { |dir, side| git(dir, "tag", "v1", side) }

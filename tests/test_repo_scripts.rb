@@ -6,7 +6,7 @@
 #
 # From upstream. In this fork the audit has no --skip-remote flag: it always leaves out what
 # the remote `upstream` has published, also once merged (operator ruling, 28 DEC 2026), and
-# scans everything if those branches cannot be told apart from others. The audit cases
+# scans everything if that remote is another repository or its branches cannot be told apart. The audit cases
 # below test that rule. New sample files go in guides/, because reference/ is ignored here. scripts/test_privacy_audit_history_refs.rb has more of them.
 
 require "fileutils"
@@ -74,7 +74,7 @@ class RepoScriptsTest < Minitest::Test
 
   def test_audit_skips_what_upstream_published
     assert(audit_passes? do |dir, side|
-      git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+      git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
       git(dir, "update-ref", "refs/remotes/upstream/main", side)
     end, @output)
   end
@@ -83,7 +83,7 @@ class RepoScriptsTest < Minitest::Test
     refs = %w[refs/heads/work refs/tags/v1 refs/remotes/origin/main refs/remotes/upstream-copy/main]
     refs.each do |ref|
       refute(audit_passes? do |dir, side|
-        git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+        git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
         git(dir, "update-ref", ref, side)
       end, ref)
       assert_includes @output, "finding group"
@@ -96,7 +96,7 @@ class RepoScriptsTest < Minitest::Test
   end
 
   def test_audit_skips_only_the_branches_of_one_known_remote
-    url = "https://example.com/original.git"
+    url = "https://github.com/mattprusak/autoresearch-genealogy.git"
     [[], %w[upstream/own], %w[upstream upstream/own]].each do |names|
       refute(audit_passes? do |dir, side|
         # Git itself no longer adds two remotes that share a place, but old settings can hold them.
@@ -120,7 +120,7 @@ class RepoScriptsTest < Minitest::Test
   def test_audit_scans_all_when_another_remote_can_write_into_the_skipped_one
     %w[+refs/heads/*:refs/remotes/* +refs/*:refs/* refs/heads/*:remotes/upstream/* +refs/heads/*:refs/remotes/Upstream/*].each do |fetch|
       refute(audit_passes? do |dir, side|
-        git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+        git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
         git(dir, "config", "remote.mine.url", "https://example.com/mine.git")
         git(dir, "config", "remote.mine.fetch", fetch)
         git(dir, "update-ref", "refs/remotes/upstream/topic", side)
@@ -128,7 +128,7 @@ class RepoScriptsTest < Minitest::Test
       assert_includes @output, "cannot be told apart"
     end
     assert(audit_passes? do |dir, _|
-      git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+      git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
       git(dir, "remote", "add", "mine", "https://example.com/mine.git")
       git(dir, "config", "--add", "remote.mine.fetch", "+refs/tags/*:refs/tags/*")
     end, @output)
@@ -137,7 +137,7 @@ class RepoScriptsTest < Minitest::Test
   def test_audit_scans_all_when_git_reads_a_remote_it_does_not_list
     %w[remotes/other remotes/.other branches/other].each do |file|
       refute(audit_passes? do |dir, side|
-        git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+        git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
         write(dir, ".git/#{file}", "URL: ../other\nPull: +refs/heads/*:refs/remotes/upstream/*\n")
         git(dir, "update-ref", "refs/remotes/upstream/topic", side)
       end, file)
@@ -173,7 +173,7 @@ class RepoScriptsTest < Minitest::Test
   # The merge leaves no trace of the term in the files, so a plain `git log` skips that line.
   def test_audit_scans_a_merged_line_that_undid_its_changes
     refute(audit_passes? do |dir, side|
-      git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+      git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
       git(dir, "checkout", "-q", "--detach", side)
       git(dir, "rm", "-q", "note.txt")
       git(dir, "commit", "-qm", "undo")
@@ -204,7 +204,7 @@ class RepoScriptsTest < Minitest::Test
 
   def test_audit_skips_upstream_commits_once_merged
     assert(audit_passes? do |dir, side|
-      git(dir, "remote", "add", "upstream", "https://example.com/original.git")
+      git(dir, "remote", "add", "upstream", "https://github.com/mattprusak/autoresearch-genealogy.git")
       git(dir, "update-ref", "refs/remotes/upstream/main", side)
       git(dir, "merge", "-q", "--no-edit", side)
     end, @output)

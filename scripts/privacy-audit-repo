@@ -107,6 +107,16 @@ def fetches(remote)
   run_git("config", "--get-all", "remote.#{remote}.fetch").first.split("\n")
 end
 
+# The name of a remote does not say who owns it, so its address must be the original
+# project's: over https or ssh, with or without `.git`. Git may hold several addresses, and
+# `get-url` gives the ones it really uses.
+ORIGINAL_PROJECT = %r{\A(?:https://|ssh://git@|git@)github\.com[/:]mattprusak/autoresearch-genealogy(?:\.git)?/?\z}i.freeze
+
+def original_project?(remote)
+  out, status = run_git("remote", "get-url", "--all", remote)
+  status.zero? && !out.strip.empty? && out.split("\n").all? { |url| url.match?(ORIGINAL_PROJECT) }
+end
+
 # Is everything under refs/remotes/upstream/ really what the remote `upstream` fetched?
 # Another remote can be set up to write there too, and on a computer that ignores capitals
 # so can one called Upstream. Git also still reads remotes from old files it does not list.
@@ -116,7 +126,7 @@ def upstream_apart?
     folder = File.expand_path(run_git("rev-parse", "--git-path", kind).first.strip, ROOT)
     Dir.exist?(folder) && !Dir.empty?(folder)
   end
-  return false if old || !remotes.include?("upstream")
+  return false if old || !remotes.include?("upstream") || !original_project?("upstream")
   return false unless fetches("upstream") == ["+refs/heads/*:refs/remotes/upstream/*"]
 
   (remotes - ["upstream"]).all? do |other|
@@ -136,7 +146,8 @@ end
 # which blocked every commit here (operator ruling, 28 DEC 2026). Our own commits on top
 # are scanned, and so is every file at HEAD, merged or not.
 #
-# If upstream's branches cannot be told apart from others, nothing is left out.
+# If `upstream` is another repository, or its branches cannot be told apart from others,
+# nothing is left out.
 def skip_upstream?
   return @skip_upstream if defined?(@skip_upstream)
 
@@ -595,7 +606,7 @@ else
   warn "privacy-audit-repo: vault person-id check #{vault_state}" if vault_blind
   warn "report: #{report_path}"
   if !git_history_findings.empty? && !skip_upstream? && run_git("remote").first.split("\n").include?("upstream")
-    warn "The branches of upstream cannot be told apart from others, so they were scanned too."
+    warn "The remote upstream is not the original project, or its branches cannot be told apart from others, so they were scanned too."
   end
   exit 1
 end

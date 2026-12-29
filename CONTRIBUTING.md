@@ -55,7 +55,7 @@ Before publishing, also run:
 scripts/privacy-audit-repo
 ```
 
-Commits that the original project (the `upstream` remote) has already published are left out of the history scan, because you cannot fix them. Everything else is always scanned.
+Commits that the original project (the `upstream` remote, if its address is `mattprusak/autoresearch-genealogy`) has already published are left out of the history scan, because you cannot fix them. Everything else is always scanned.
 
 This scans both current `HEAD` and reachable Git history against the local denylist, excluding `LICENSE`. Reports are written outside the repo by default under `~/.cache/autoresearch-genealogy/privacy-audits/`, and matched private terms are shown only as fingerprints plus length.
 
