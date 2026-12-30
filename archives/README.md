@@ -85,6 +85,8 @@ The newspaper guide and the tips labelled 2026-12-28 were prompted by the [Ethic
 
 The draft list, town history and margin tips added to the Italian guide on 2026-12-28 were prompted by an [article](https://x.com/Cemini23/status/2137257294656426151) by Claudio Barone, checked against the archives named beside them.
 
+The marriage paper and draft class tips added to the Italian guide on 2026-12-30 were prompted by his [follow-up article](https://x.com/Cemini23/status/2138136226007826933), checked against the sources named beside them.
+
 ## Maintenance
 
 Every archive guide must include YAML frontmatter:

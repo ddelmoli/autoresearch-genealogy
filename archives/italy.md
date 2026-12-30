@@ -1,7 +1,7 @@
 ---
 type: archive-guide
 title: "Italy"
-last_verified: 2026-12-28
+last_verified: 2026-12-30
 access_checked: manual
 tags: [genealogy, archives]
 ---
@@ -75,6 +75,8 @@ Three types of civil records:
 
 Civil records also include **allegati** (attachments), which are supplementary documents filed with marriages and contain birth certificates, parental consent, and other supporting papers.
 
+**The same papers can go by two names on Antenati.** The register type is *Matrimoni, processetti* in some provinces, such as L'Aquila, and *Matrimoni, allegati* in others, such as Cuneo. Look under both before you log a "found nothing". (Checked 2026-12-30 in the register list on [Antenati](https://antenati.cultura.gov.it/search-registry/))
+
 ### Military Draft Lists (Liste di Leva)
 
 Each year the towns listed the young men who had reached draft age, usually about 20. These lists can stand in for a missing birth act.
@@ -84,6 +86,8 @@ Each year the towns listed the young men who had reached draft age, usually abou
 - **Where they are**: the state archive of the province, with a second copy made for the town (Checked 2026-12-28, same source)
 - **How far back**: it varies widely. The state archive guide lists men born 1860 to 1917 for [Sondrio](http://www.maas.ccr.it/PDF/Sondrio.pdf), and men born from 1768 for [L'Aquila](http://www.maas.ccr.it/PDF/Aquila.pdf). Archives may have received more since it was printed. (Checked 2026-12-28)
 - **Unchecked**: lists made before 1875 may not name both parents.
+- **The year on a list is usually the birth year**: a *classe di leva* is named for the year the men were born, not the year they were called. A man born in 1885 is in *classe* 1885, though he was called up about 1905. The age ran from 17 to 21, depending on the period. (Checked 2026-12-30, [State Archive of Bologna guide](https://archiviodistatobologna.it/wp-content/uploads/2024/05/GUIDA-RICERCHE-ANAGRAFICHE-E-MILITARI.pdf), pages 2 and 3) Early volumes can carry the year of the call instead: at L'Aquila the volume of 1825 covers births from 1801 to 1807. (Checked 2026-12-28 in that archive's inventory 4A)
+- **Emigrants may be missing**: a man who left before he reached draft age may not be listed (Checked 2026-12-30, same Bologna guide, page 3)
 - **How to search**: look for the archive's own inventory (search its site for *ufficio di leva*). Give the birth year, the town and the district. Early volumes are often filed by district (*circondario*), not by town.
 - **AI accessibility**: Some are on Antenati. Most need a visit or a written request.
 
