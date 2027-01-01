@@ -24,8 +24,8 @@ Copy-paste prompt (fill the placeholders):
 Research [PERSON] as completely as the available resources allow. Vault:
 AUTORESEARCH_VAULT="[VAULT_PATH]".
 
-0a. CHECK BEFORE SEARCHING, PER SOURCE. grep vault/logs/ and Open_Questions.md for
-   the name, and READ THE ENTRY. A prior negative is a fact about ONE source with
+0a. CHECK BEFORE SEARCHING, PER SOURCE. Run `python3 scripts/prior_search.py NAME
+   [PLACE or YEAR]` and READ THE ENTRY. Run it again before calling a find new. A prior negative is a fact about ONE source with
    ONE spelling on ONE date -- it does not close the person, and it does not close
    a different repository. Do not re-run a spent route; do note which routes the
    entry already says are closed.

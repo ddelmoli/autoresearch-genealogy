@@ -96,7 +96,8 @@ AUTORESEARCH_VAULT="[VAULT_PATH]".
      GATES / WHAT MOVED / FINDINGS / RETRACTIONS / NEGATIVES-DO-NOT-REDO /
      NEW TRAPS / OPEN-NEXT / OPERATOR QUEUE DELTA
    - RETRACTIONS and NEGATIVES / DO-NOT-REDO are REQUIRED. They may say "none";
-     they may not be omitted.
+     they may not be omitted. NEGATIVES gives the COUNT of lines added to
+     Searches_Done.md; the lines themselves never go into the Handoff.
    - OPEN / NEXT carries, in priority order: the lane the --next-plan draw is
      pending on, what is left from this sitting (unworked iterations, unpolled
      rotation entries), and **how many FS write-backs THIS SITTING queued**, with

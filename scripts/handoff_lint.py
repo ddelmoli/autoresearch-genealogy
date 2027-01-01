@@ -24,6 +24,11 @@ WHAT IT CHECKS (spec: vault deferred_decisions.md item 12, decided 28 JUL 2026):
   BARE_METRIC     a derivable metric is hand-copied into prose with a bare value.
                   Every one of these is computed by the SessionStart banner.
 
+  SEARCH_LIST     a "do-not-redo:" list outside the close block. 41 of them, one per
+                  sitting, made up most of a 580-line file where no name could be
+                  looked up (01 JAN 2027). They belong in Searches_Done.md
+                  (prior_search.py --add).
+
   ** ADVISORY FIRST. ** Exit code is 0 unless --strict. Promote to blocking only
   once the baseline is 0 — the same path meta_presence, header_xref and
   entry_boundary all took.
@@ -139,6 +144,10 @@ _CONTRAST_BEFORE = re.compile(rf"{_NUM}\s*(?:,?\s*(?:not|vs\.?|versus|against)\s
 FINDING_MARK_RE = re.compile(r"\[finding\]", re.I)
 
 
+# "**#12 do-not-redo:**", "> **Do NOT re-run:**": a list opener, not a mention.
+SEARCH_LIST_RE = re.compile(r"^[>\s]*\*\*[^*]*\bdo[- ]not[- ]re-?(?:do|run)\b[^*]*:\s*\*\*", re.I)
+
+
 def _field_present(block_lines, field):
     """A template field may be spelled as a heading (`### FINDINGS`) or as a bold
     lead-in (`**GATES:** ...`). Match the field name at the START of the line,
@@ -207,6 +216,7 @@ def lint_text(text):
         "too_long": False,
         "close_headings": [],
         "bare_metrics": [],
+        "search_lists": [],
     }
 
     # --- close blocks -------------------------------------------------------
@@ -233,13 +243,20 @@ def lint_text(text):
     else:
         findings["missing_fields"] = list(REQUIRED_FIELDS)
 
+    lo, hi = (closes[0], end) if closes else (0, 0)
+    fenced = _fence_mask(lines)
+    findings["search_lists"] = [i + 1 for i, ln in enumerate(lines)
+                                if not lo <= i < hi and not fenced[i]
+                                and SEARCH_LIST_RE.match(ln)]
+
     # --- bare metrics (whole file: stale numbers rot wherever they sit) ------
     findings["bare_metrics"] = find_bare_metrics(lines)
     return findings
 
 
 def total(findings):
-    n = len(findings["missing_fields"]) + len(findings["bare_metrics"])
+    n = (len(findings["missing_fields"]) + len(findings["bare_metrics"])
+         + len(findings["search_lists"]))
     if findings["too_long"]:
         n += 1
     if len(findings["close_headings"]) > 1:
@@ -276,6 +293,8 @@ def main():
             bits.append("CLOSE_TOO_LONG")
         if len(f["close_headings"]) > 1:
             bits.append(f"MULTI_CLOSE {len(f['close_headings'])}")
+        if f["search_lists"]:
+            bits.append(f"SEARCH_LIST {len(f['search_lists'])}")
         if f["bare_metrics"]:
             bits.append(f"BARE_METRIC {len(f['bare_metrics'])}")
         print(f"HANDOFF_LINT: {'; '.join(bits)}"
@@ -304,6 +323,11 @@ def main():
     if f["missing_recommended"]:
         print("\n(recommended, not counted): "
               + ", ".join(f["missing_recommended"]))
+
+    if f["search_lists"]:
+        print(f"\nSEARCH_LIST ({len(f['search_lists'])}), line(s) "
+              + ", ".join(map(str, f["search_lists"])))
+        print("  FIX: file each search with prior_search.py --add, then delete the list.")
 
     if f["bare_metrics"]:
         print(f"\nBARE_METRIC ({len(f['bare_metrics'])}): a derivable metric hand-copied into prose.")

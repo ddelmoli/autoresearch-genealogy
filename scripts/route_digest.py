@@ -289,6 +289,8 @@ def render(root, paths, items, cap):
            f"`{root}`. **A route finding is REGIONAL**, so it may have been recorded on a "
            f"different person in a sibling shard — that is exactly the case this block exists "
            f"for. Regenerate with `--apply`; do not hand-edit.*",
+           ">",
+           "> *Before searching a name: `python3 scripts/prior_search.py NAME`.*",
            ">"]
     if closures:
         out.append("> **⊘ CLOSED / BOUNDED — do not re-run these:**")

@@ -141,7 +141,9 @@ do NOT perform any FamilySearch write.
    - FINDINGS: at most 5, one sentence each.
    - RETRACTIONS: what you asserted this sitting that turned out wrong. REQUIRED;
      may say "none". ! A field filled only when convenient is not a record.
-   - NEGATIVES / DO-NOT-REDO: routes now closed, with what made them closed.
+   - NEGATIVES / DO-NOT-REDO: check that every finished search of this sitting is
+     in Searches_Done.md (`prior_search.py --add`), and give the count. The lines
+     themselves never go into the Handoff.
    - NEW TRAPS: tool behaviours and do-not-conflate warnings.
    - OPEN / NEXT: what is left, including unworked iterations, unpolled rotation
      entries, and the write-back queue count.

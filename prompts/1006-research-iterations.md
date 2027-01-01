@@ -200,8 +200,15 @@ movement honestly.
    be step 2a of a sweep, not the whole sweep.
 
 3. STANDING RULES, every iteration:
-   - Check before searching, PER SOURCE: grep logs/ and Open_Questions.md for
-     the name first, and do not re-run a spent route.
+   - Check before searching, PER SOURCE: run
+     `python3 scripts/prior_search.py NAME [PLACE or YEAR]` (either spelling:
+     "A|B") and do not re-run a spent route. It reads the searches list, every
+     question block to its end, the routes, the entries and the logs.
+   - RUN IT AGAIN BEFORE CALLING A FIND NEW, on the name and the year of the
+     record. Two sittings in a row repeated work that was already written down.
+   - Record each finished search as you go, one line:
+     `prior_search.py --add --line LINE --session N --text "..." --apply`.
+     Never as a list in the Handoff.
    - Log negatives. "Searched X, found nothing" is the deliverable that stops
      the next session repeating it. It needs a CONTROL: the same search must find
      a record known to be in that collection. Without one, log it as UNTESTED; it

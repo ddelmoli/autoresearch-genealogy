@@ -172,6 +172,13 @@ def test_structure():
     check("NEGATIVES / DO-NOT-REDO" in HL.lint_text(missing2)["missing_fields"],
           "dropping NEGATIVES / DO-NOT-REDO is caught")
 
+    piled = ("**#12 do-not-redo:** a deed index.\n> **Do NOT re-run:** a census.\n"
+             "The do-not-redo rule is explained elsewhere.\n\n" + GOOD_CLOSE)
+    check(len(HL.lint_text(piled)["search_lists"]) == 2,
+          "a do-not-redo LIST outside the close block is caught; a mention is not")
+    check(GOOD_CLOSE and HL.lint_text(GOOD_CLOSE)["search_lists"] == [],
+          "the close block's own NEGATIVES / DO-NOT-REDO field is not a list")
+
     prose = GOOD_CLOSE.replace("### FINDINGS\n- one sentence.",
                                "### FINDINGS\n- The findings of this session were many.")
     check(HL.lint_text(prose)["missing_fields"] == [],
